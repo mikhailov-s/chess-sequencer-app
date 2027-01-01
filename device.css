@@ -169,7 +169,7 @@ html.unit body {
   display: none;
 }
 /* the screens speak the language of hardware sequencers: one typewriter font, a solid bar with the name
-   of the page and the tempo on top, a list with a cursor bar. Names and the move are on dot displays */
+   of the page and the tempo on top, a list with a cursor bar. The move is on a dot display */
 .unit :is(#top, #menu, #code, #live button, #now span, #who, #corner > *) {
   font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
 }
@@ -382,20 +382,23 @@ html.unit body {
   padding: 0 calc(9 * var(--p));
   color: color-mix(in srgb, var(--ink) 88%, transparent);
   font:
-    400 calc(var(--name) * var(--p)) / 1.2 'Golos Text',
-    sans-serif;
+    400 calc(var(--name) * var(--p)) / 1.2 'JetBrains Mono',
+    ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
 }
 .unit .who i {
   display: none;
 }
 .unit .who b {
-  font-size: calc(min(var(--name), (var(--w) - 63 - var(--elo, 0)) / var(--len, 10) / 0.53) * var(--p));
+  font-size: calc(min(var(--name), (var(--w) - 71 - var(--elo, 0)) / var(--len, 10) / 0.6) * var(--p));
   font-weight: 400;
 }
 .unit .who.long b {
   display: -webkit-box;
   overflow: hidden;
-  font-size: calc(min(16, var(--h) * 0.38) * var(--p));
+  font-size: calc(min(16, var(--h) * 0.38, (var(--w) - 63) / (var(--len) / 2 + 4) / 0.6) * var(--p));
   line-height: 1.15;
   white-space: normal;
   text-wrap: balance;
@@ -830,7 +833,7 @@ html.unit body {
     --code: 13.5;
     --icon: 30;
     --halo: -13.2;
-    --name: 21;
+    --name: 19;
     --seat: 0;
     --fall: 0;
     --lean: 0;
@@ -1052,7 +1055,7 @@ html.unit body {
     --coord: 8;
     --now: 28;
     --icon: 22;
-    --name: 16.5;
+    --name: 15;
     --seat: 0;
     --fall: 0;
     --lean: 0;
