@@ -1,0 +1,6 @@
+# In the repository, but not served with the site
+/README.md
+/extension
+/scripts
+# portraits of the players: only for the Portrait genre, which is switched off (HIDDEN in src/app.js)
+/img

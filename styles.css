@@ -1,0 +1,1323 @@
+/* All colours come from the theme (src/look.js); these are only for the first moment */
+:root {
+  --bg: #20402f;
+  --on: #f2f5e9;
+  --box: #12211a;
+  --fg: #f2f5e9;
+  --key: #2a4536;
+  --kf: #f2f5e9;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--on);
+  font:
+    16px/1.5 'Golos Text',
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+main {
+  padding: 12px clamp(12px, 1vw, 20px) 24px;
+}
+h1,
+h2 {
+  font-family: Unbounded, 'Golos Text', sans-serif;
+  line-height: 1.08;
+  margin: 0;
+  font-weight: 800;
+}
+h1 {
+  font-size: clamp(18px, 1.3vw, 28px);
+}
+h2 {
+  font-size: clamp(20px, 3vw, 28px);
+  margin-bottom: 14px;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+select {
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--key);
+  color: var(--kf);
+  padding: 0 14px;
+  cursor: pointer;
+}
+select {
+  width: 100%;
+  font-size: 16px;
+}
+:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: 2px;
+}
+.box {
+  background: var(--box);
+  color: var(--fg);
+  border-radius: 18px;
+  padding: clamp(10px, 1vw, 18px);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 16px;
+  align-items: center;
+  color: var(--on);
+}
+header select {
+  grid-column: 1/-1;
+  grid-row: 2;
+}
+#corner {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+#corner > * {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+#corner > a {
+  min-height: 44px;
+  padding: 0 12px;
+  color: inherit;
+}
+#corner > [hidden] {
+  display: none;
+}
+#corner svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+header :focus-visible {
+  outline-color: var(--on);
+}
+
+/* the board: a frame on the themed ground, with the evaluation beside it */
+.rig,
+.desk {
+  display: grid;
+  gap: 12px;
+}
+.desk > .box {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.play {
+  display: grid;
+  gap: 10px;
+}
+.frame {
+  padding: clamp(5px, 0.7vw, 11px);
+  border-radius: 8px;
+  background: var(--f);
+  box-shadow: 0 10px 30px #0005;
+}
+#board {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  aspect-ratio: 1;
+  touch-action: manipulation;
+}
+#board div {
+  position: relative;
+  background: var(--tex) var(--o) var(--l);
+}
+#board div.d {
+  background-color: var(--d);
+}
+#board i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+}
+#board img {
+  position: absolute;
+  inset: 5%;
+  width: 90%;
+  height: 90%;
+  z-index: 1;
+}
+/* photographed pieces stand on the square and rise over the one behind */
+#board img.up {
+  inset: auto 3% 3%;
+  width: 94%;
+  height: auto;
+}
+.frame {
+  position: relative;
+}
+/* coordinates in the corners of the edge squares */
+#board [data-r]::before,
+#board [data-f] em {
+  position: absolute;
+  font:
+    600 clamp(9px, 0.85vw, 14px) / 1 'Golos Text',
+    sans-serif;
+  color: var(--d);
+  z-index: 1;
+}
+#board .d[data-r]::before,
+#board .d[data-f] em {
+  color: var(--l);
+}
+#board [data-r]::before {
+  content: attr(data-r);
+  top: 5%;
+  left: 5%;
+}
+#board em {
+  bottom: 4%;
+  right: 6%;
+}
+/* the players, above and below the board */
+.who {
+  margin: 0;
+  height: 22px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--on);
+  line-height: 22px;
+}
+.who i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #111;
+  box-shadow: 0 0 0 1px #fff8;
+}
+.who.b i {
+  background: #111;
+  border-color: #fff;
+  box-shadow: 0 0 0 1px #1118;
+}
+.who small {
+  opacity: 0.6;
+  font-size: 14px;
+}
+.who b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+#evb {
+  --e: 50%;
+  height: 14px;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid #8b8494;
+  background: #0c0b0e;
+  position: relative;
+}
+#evb::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 1px);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--acc);
+}
+#evb i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 100%;
+  width: var(--e);
+  background: #fff;
+  transition:
+    width 0.5s,
+    height 0.5s;
+}
+#evb.b {
+  background: #fff;
+}
+#evb.b i {
+  background: #0c0b0e;
+}
+
+/* the theme: one choice for the music, the ground and the board */
+.theme {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+.theme label {
+  font:
+    800 17px/1.1 Unbounded,
+    sans-serif;
+  color: var(--fg);
+}
+#gen {
+  background: var(--acc);
+  color: var(--oa);
+  font-weight: 600;
+}
+#gen option {
+  background: var(--key);
+  color: var(--kf);
+}
+.brd p {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: var(--dim);
+}
+.brd b {
+  color: var(--fg);
+}
+#brd {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+#brd button {
+  min-height: 44px;
+  padding: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 2px solid var(--key);
+}
+#brd button[aria-pressed='true'] {
+  border-color: var(--box);
+  box-shadow: 0 0 0 3px var(--fg);
+}
+#brd i {
+  background: var(--l);
+  display: grid;
+  place-items: center;
+}
+#brd i:nth-child(2),
+#brd i:nth-child(3) {
+  background: var(--d);
+}
+#brd i:nth-child(1)::after,
+#brd i:nth-child(4)::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--pw);
+  border: 1.5px solid var(--pws);
+}
+#brd i:nth-child(1)::after {
+  background: var(--pb);
+  border-color: var(--pbs);
+}
+
+#set .brd p.gap {
+  margin-top: 20px;
+}
+.brd small {
+  font-weight: 400;
+  color: var(--dim);
+}
+#pcs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+#pcs button {
+  height: 60px;
+  padding: 4px;
+  display: grid;
+  place-items: center;
+  background: #8d8a92;
+  color: #141216;
+}
+#pcs button[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--box),
+    0 0 0 4px var(--fg);
+}
+#pcs img,
+#pcs svg {
+  height: 52px;
+  max-width: 100%;
+  object-fit: contain;
+}
+#pcs svg {
+  fill: #fff;
+  stroke: #19171c;
+}
+
+.view {
+  position: relative;
+  height: 340px;
+}
+/* the code of the bar that plays, in place of the picture */
+#code {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 10px 8px 4px;
+  border-radius: 10px;
+  background: var(--well);
+  color: var(--fg);
+  font:
+    12px/1.42 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+}
+.view:fullscreen #code {
+  display: none;
+}
+#code p {
+  margin: 0;
+  padding: 1px 0 1px 8px;
+  border-left: 3px solid transparent;
+  overflow-wrap: anywhere;
+  color: var(--dim);
+}
+#code p + p {
+  margin-top: 4px;
+}
+#code b,
+#code q {
+  color: var(--fg);
+  font-weight: 600;
+}
+#code q {
+  font-weight: 400;
+  quotes: none;
+}
+#code .w b {
+  color: var(--sw);
+}
+#code .b b {
+  color: var(--sb);
+}
+/* a picture right under its line */
+#code canvas {
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin: 3px 0 1px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+  color: var(--fg);
+}
+#code .w canvas {
+  color: var(--sw);
+}
+#code .b canvas {
+  color: var(--sb);
+}
+/* a new line, a line that has just gone, and what the move has written */
+#code .new {
+  border-color: var(--acc);
+}
+#code .new b::before {
+  content: '+ ';
+}
+#code .gone b::before {
+  content: '− ';
+}
+#code .gone {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+#code mark {
+  padding: 0 2px;
+  margin: 0 -2px;
+  border-radius: 3px;
+  background: var(--acc);
+  color: var(--oa);
+}
+#code .b mark {
+  background: var(--sb);
+  color: var(--ob);
+}
+#code u {
+  color: var(--fg);
+  text-decoration: none;
+}
+.deck {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+}
+.deck #snd {
+  flex: 1 0 100%;
+}
+.deck :is(#play, #hold) {
+  min-height: 56px;
+  min-width: 112px;
+}
+:is(#play, #hold, #keys button) {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+:is(#play, #hold) svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+#hold {
+  font:
+    800 17px Unbounded,
+    sans-serif;
+}
+/* genres as keys: only on the device, elsewhere they are a list */
+#keys,
+html:not(.unit) :is(#beat, #dial) {
+  display: none;
+}
+#swap {
+  min-width: 80px;
+}
+#who {
+  margin: 0;
+  font-size: 14px;
+  color: var(--dim);
+}
+#who:empty {
+  display: none;
+}
+#now {
+  flex: 1 1 130px;
+}
+#now b {
+  font:
+    800 21px/1.2 Unbounded,
+    sans-serif;
+  display: block;
+}
+#now span {
+  display: none;
+  color: var(--dim);
+  font-size: 14px;
+  line-height: 1.25;
+}
+.live #now span {
+  display: block;
+}
+#live {
+  display: none;
+  gap: 8px;
+}
+/* the menu is only on the device, elsewhere the games are a list */
+html:not(.unit) :is(#rnext, #top, #menu, #power, #evsw, #turn, #modes, .who em, .who s) {
+  display: none;
+}
+.nobar #evb {
+  display: none;
+}
+
+/* the panel with everything else: a pop-up over the darkened page */
+#set {
+  width: min(100vw - 24px, 520px);
+  max-width: none;
+  max-height: min(100dvh - 48px, 820px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 24px 8px;
+  border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent);
+  border-radius: 18px;
+  background: var(--box);
+  color: var(--fg);
+  box-shadow: 0 24px 80px #000a;
+}
+#set::backdrop {
+  background: #000b;
+}
+#set > .top {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  background: var(--box);
+}
+#set h2 {
+  margin: 0;
+  font-size: 20px;
+}
+#set h3,
+#set .brd p {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--fg);
+}
+#set > section {
+  display: grid;
+  margin-bottom: 24px;
+}
+#set .snd {
+  gap: 10px;
+}
+#set summary {
+  min-height: 52px;
+}
+#set details {
+  border-top: 1px solid var(--key);
+}
+#set details[open] {
+  padding-bottom: 20px;
+}
+#set details section + section {
+  margin-top: 32px;
+}
+#set details h2 {
+  margin-bottom: 14px;
+}
+#lanes > div {
+  display: grid;
+  gap: 14px;
+}
+.step {
+  display: grid;
+  grid-template-columns: 1fr 52px 52px 52px;
+  gap: 6px;
+}
+.step button {
+  padding: 0;
+}
+#ev b {
+  font:
+    800 21px/1.2 Unbounded,
+    sans-serif;
+  display: block;
+}
+#ev span {
+  color: var(--dim);
+  font-size: 14px;
+}
+.w {
+  fill: var(--pw);
+  stroke: var(--pws);
+}
+.bl {
+  fill: var(--pb);
+  stroke: var(--pbs);
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#play {
+  background: var(--acc);
+  color: var(--oa);
+  font:
+    800 17px Unbounded,
+    sans-serif;
+}
+.gen {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.gen button {
+  padding: 0 6px;
+}
+.gen button[aria-pressed='true'] {
+  background: var(--fg);
+  color: var(--box);
+  font-weight: 600;
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+label {
+  display: block;
+  font-size: 14px;
+  color: var(--dim);
+}
+label select {
+  margin-top: 3px;
+  color: var(--kf);
+}
+input[type='range'] {
+  width: 100%;
+  height: 44px;
+  accent-color: var(--acc);
+  margin: 0;
+  display: block;
+}
+.chk {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+}
+.chk input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--acc);
+}
+#roll {
+  display: block;
+  width: 100%;
+  height: 120px;
+  cursor: pointer;
+  touch-action: pan-y;
+  border-radius: 8px;
+  background: var(--well);
+}
+/* the picture is the page: board, stage, voices, and the whole game underneath */
+#stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  background: var(--well);
+}
+#pform button.on {
+  color: var(--oa);
+  font-weight: 600;
+}
+
+summary {
+  font-weight: 600;
+  min-height: 44px;
+  display: list-item;
+  align-content: center;
+  cursor: pointer;
+  width: fit-content;
+}
+#seq {
+  display: grid;
+  gap: 5px;
+}
+#seq > div {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 7px;
+  align-items: center;
+}
+#seq .hit {
+  width: 44px;
+  height: 44px;
+  padding: 4px;
+  display: block;
+}
+#seq .hit svg {
+  width: 100%;
+  height: 100%;
+}
+#seq .m {
+  padding: 0;
+  width: 44px;
+  font-weight: 600;
+}
+#seq .m[aria-pressed='true'] {
+  background: var(--fg);
+  color: var(--box);
+}
+#seq p {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 2px;
+  height: 40px;
+}
+#seq s {
+  border-radius: 4px;
+  background: var(--s1);
+}
+#seq s:nth-child(4n + 1) {
+  background: var(--s2);
+}
+#seq s.on {
+  background: var(--c);
+}
+#seq s.now {
+  box-shadow: inset 0 0 0 2px var(--fg);
+}
+#seq .off p {
+  opacity: 0.25;
+}
+.lv {
+  display: none;
+}
+.live #live {
+  display: grid;
+}
+.live .lv {
+  display: block;
+}
+.live #whole,
+.live #first,
+.live #prev,
+.live #next,
+.live #pform {
+  display: none;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+/* who won, over the last position */
+#result {
+  position: absolute;
+  z-index: 11;
+  inset: 0;
+  margin: auto;
+  width: clamp(min(290px, 94%), 76%, 400px);
+  height: fit-content;
+  padding: 22px 16px 16px;
+  border-radius: 10px;
+  background: var(--box);
+  color: var(--fg);
+  text-align: center;
+  box-shadow: 0 12px 40px #000a;
+}
+#result:not([hidden]) {
+  animation: result 0.3s ease-out;
+}
+@keyframes result {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+#result img {
+  width: clamp(44px, 18%, 68px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  /* a black king on a dark window */
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff9);
+}
+#result h2 {
+  margin: 6px 0 4px;
+  font:
+    600 clamp(18px, 1.8vw, 24px) / 1.25 'Golos Text',
+    sans-serif;
+  text-wrap: balance;
+}
+#result p {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.65;
+}
+#result div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 16px;
+}
+#result div #rnext {
+  grid-column: 1 / -1;
+}
+#result div button {
+  min-height: 44px;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+#rshut {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  font-size: 20px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #result:not([hidden]) {
+    animation: none;
+  }
+}
+#promo:not([hidden]) {
+  position: absolute;
+  z-index: 10;
+  display: grid;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--pws);
+  box-shadow: 0 8px 24px #000a;
+}
+#promo button {
+  min-height: 0;
+  height: auto;
+  min-width: 0;
+  padding: 8%;
+  border: 0;
+  border-radius: 0;
+}
+#promo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.live:not(.watch) #board div {
+  cursor: pointer;
+}
+.live #board .sel {
+  box-shadow:
+    inset 0 0 0 4px var(--pw),
+    inset 0 0 0 6px var(--pws);
+}
+/* our pieces can be carried by hand */
+.live:not(.watch) #board[data-me='w'] img.w,
+.live:not(.watch) #board[data-me='b'] img.bl {
+  cursor: grab;
+}
+.live #board.carry div,
+.live #board.carry img {
+  cursor: grabbing !important;
+}
+.live #board {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#board img.up2 {
+  z-index: 9;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 6px #0008);
+}
+#board .aim::after {
+  scale: 1.7;
+}
+#board .aim.hit2::after {
+  scale: 1;
+  background: color-mix(in srgb, var(--pw) 45%, transparent);
+}
+#board .dot::after {
+  content: '';
+  position: absolute;
+  inset: 36%;
+  border-radius: 50%;
+  background: var(--pw);
+  border: 2px solid var(--pws);
+  z-index: 2;
+}
+#board .dot.hit2::after {
+  inset: 3px;
+  border-radius: 12%;
+  background: none;
+  border: 4px solid var(--pw);
+  box-shadow: inset 0 0 0 2px var(--pws);
+}
+#key {
+  margin: 0;
+  color: var(--dim);
+  font-size: 14px;
+}
+#th {
+  display: grid;
+  gap: 6px;
+}
+#th p {
+  margin: 0;
+  font-size: 15px;
+}
+#th small {
+  font-size: 13px;
+  color: var(--dim);
+}
+#th button {
+  min-height: 44px;
+}
+[hidden] {
+  display: none !important;
+}
+#snd {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--q);
+  color: var(--well);
+  font-weight: 600;
+}
+#lib {
+  margin: 0;
+  font-size: 13px;
+  color: var(--dim);
+}
+#lib a {
+  color: inherit;
+}
+#tht {
+  margin: 0;
+  font-size: 14px;
+  color: var(--dim);
+}
+#port {
+  display: grid;
+  gap: 12px;
+}
+#port[hidden] {
+  display: none;
+}
+#pface {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#pface figure {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  font-weight: 600;
+  line-height: 1.2;
+}
+#pface img {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  box-shadow: 0 0 0 3px var(--key);
+}
+@media (max-width: 500px) {
+  #pface img,
+  #pface span {
+    width: 52px;
+    height: 52px;
+  }
+}
+#pface span {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--key);
+  font:
+    800 28px Unbounded,
+    sans-serif;
+}
+#pface .on span {
+  box-shadow: 0 0 0 4px var(--acc);
+}
+#pface .on img {
+  box-shadow: 0 0 0 4px var(--acc);
+}
+#port h3 {
+  margin: 0;
+  font:
+    800 17px/1.2 Unbounded,
+    sans-serif;
+}
+#pform {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#pform button {
+  flex: 0 0 auto !important;
+  padding: 0 12px;
+}
+#pform button.on {
+  background: var(--acc);
+}
+#psay {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+  min-height: 5.6em;
+}
+#psay b {
+  display: block;
+}
+#prow {
+  display: grid;
+  gap: 5px;
+}
+#prow > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  gap: 3px 7px;
+  align-items: center;
+}
+#prow span {
+  grid-column: 1/-1;
+  font-size: 14px;
+  color: var(--dim);
+}
+#prow p {
+  margin: 0;
+  height: 26px;
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 2px;
+}
+#prow s {
+  border-radius: 4px;
+  background: var(--s1);
+}
+#prow s:nth-child(4n + 1) {
+  background: var(--s2);
+}
+#prow s.on {
+  background: var(--c);
+}
+#prow s.now {
+  box-shadow: inset 0 0 0 2px var(--fg);
+}
+#prow .m {
+  width: 44px;
+  padding: 0;
+  font-weight: 600;
+}
+#prow .m[aria-pressed='true'] {
+  background: var(--fg);
+  color: var(--box);
+}
+#pov.three {
+  grid-template-columns: 1fr 1fr;
+}
+#pov.three button:last-child {
+  grid-column: 1/-1;
+}
+.pt #seq,
+.pt #mood,
+.pt #key,
+.pt #tht,
+.pt .rx {
+  display: none;
+}
+#mood {
+  display: flex;
+  gap: 3px;
+  margin-top: 2px;
+}
+#mood b {
+  flex: 1 1 auto;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  padding: 7px 1px;
+  border-radius: 6px;
+  background: var(--key);
+  color: var(--dim);
+}
+#mood b.on {
+  background: var(--acc);
+  color: var(--oa);
+}
+
+#info h2 {
+  margin-top: 28px;
+}
+ul.cr {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+ul.cr li {
+  margin-bottom: 8px;
+}
+.cr a {
+  color: inherit;
+}
+#who2 dl {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+#who2 dd + dd {
+  margin-top: 8px;
+}
+#who2 dd b {
+  display: block;
+  font-size: 14px;
+}
+#who2 a {
+  color: inherit;
+}
+#who2 dd.src {
+  font-size: 14px;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px 32px;
+  margin: 0;
+}
+dt {
+  font-weight: 600;
+  font-size: 18px;
+}
+dd {
+  margin: 2px 0 0;
+}
+
+#mood b.on.lo {
+  background: var(--sb);
+  color: var(--ob);
+}
+.view:fullscreen #stage {
+  border-radius: 0;
+}
+.live #live {
+  display: flex;
+}
+/* phone: the whole player on the first screen, the picture right below */
+@media (max-width: 999px) {
+  .box {
+    padding: 12px;
+  }
+  .desk {
+    display: contents;
+  }
+  header {
+    order: -2;
+  }
+  .play {
+    order: -1;
+  }
+  .deck {
+    order: -1;
+    column-gap: 10px;
+  }
+  .theme {
+    order: -2;
+  }
+  .view {
+    order: 1;
+  }
+  h1 {
+    font-size: 15px;
+  }
+  #roll {
+    height: 96px;
+  }
+}
+@media (min-width: 1000px) {
+  /* 120 px at the sides, less on a narrow window */
+  main {
+    --side: clamp(24px, 24px + (100vw - 1000px) * 0.4, 120px);
+    padding: 16px var(--side);
+  }
+  /* 640 px of squares and the frame; less only where that does not fit */
+  .rig {
+    /* over the board: the header, and a name above and below */
+    --head: 56px;
+    --names: 60px;
+    --board: min(
+      640px + 2 * clamp(5px, 0.7vw, 11px),
+      100dvh - 32px - var(--head) - var(--names),
+      (100vw - 2 * var(--side)) * 0.62
+    );
+    grid-template: 44px auto / auto minmax(0, 1fr);
+    gap: 12px 14px;
+    align-content: center;
+    min-height: calc(100dvh - 32px);
+  }
+  /* the name, the games and the settings stand over the board */
+  header {
+    width: var(--board);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  header select {
+    grid-area: 1/2;
+  }
+  .desk {
+    grid-area: 1/2 / span 2;
+  }
+  .play {
+    grid-template-columns: var(--board) 14px;
+    gap: 8px 10px;
+    align-content: start;
+  }
+  #far {
+    grid-area: 1/1;
+  }
+  .frame {
+    grid-area: 2/1;
+  }
+  #near {
+    grid-area: 3/1;
+  }
+  /* the panel is as high as the board, a little higher beside a small one */
+  .desk {
+    height: max(var(--board) + var(--head) + var(--names), min(660px, 100dvh - 32px));
+    min-height: 520px;
+  }
+  .desk > .box {
+    align-content: stretch;
+    grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  }
+  .view {
+    height: auto;
+  }
+  #evb {
+    height: auto;
+    grid-area: 2/2;
+  }
+  #evb i {
+    width: 100%;
+    height: var(--e);
+  }
+  #evb::after {
+    left: 0;
+    right: 0;
+    width: auto;
+    top: calc(50% - 1px);
+    bottom: auto;
+    height: 2px;
+  }
+  #roll {
+    height: 100px;
+  }
+}
+@media (min-width: 1000px) {
+  .deck {
+    gap: 10px;
+  }
+  .deck :is(#play, #hold) {
+    min-width: 0;
+    padding: 0 12px;
+  }
+  #now {
+    flex-basis: 90px;
+  }
+  #now b {
+    font-size: 18px;
+  }
+}

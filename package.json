@@ -1,0 +1,11 @@
+{
+  "name": "chess-sequencer",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "dev": "npx serve . -l 3000",
+    "extension": "node scripts/build-extension.mjs",
+    "format": "npx prettier --write ."
+  }
+}

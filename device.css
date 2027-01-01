@@ -1,0 +1,1338 @@
+/* The "Field unit" theme: the page is a device. The pictures in device/ are made by scripts/device/compose.py,
+   everything on them is live. --p is one px of the layout: the board is 640 of them, and the device
+   fills the window. --x --y --w --h: place on the picture */
+html.unit body {
+  background: #1d1a17;
+}
+.unit main {
+  position: relative;
+  padding: 0;
+  overflow: clip;
+}
+.unit .rig {
+  position: relative;
+  display: block;
+  width: calc(var(--W) * var(--p));
+  height: calc(var(--H) * var(--p));
+  min-height: 0;
+  isolation: isolate;
+  --lcd: #ffb27d;
+  --ink: #e9ecd8;
+  --ground: #17100a;
+}
+.unit .rig::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--case) 0 0/100% 100%;
+}
+/* the cables run on from the picture to the edge of the window: a sheet under it, larger than it */
+.unit .rig::after {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  left: calc(var(--lx) * var(--p));
+  top: calc(var(--ly) * var(--p));
+  width: calc(var(--lw) * var(--p));
+  height: calc(var(--lh) * var(--p));
+  background: var(--cables) 0 0/100% 100%;
+  pointer-events: none;
+}
+.unit
+  :is(header, .play, .desk, .desk > .box, .theme, .deck, .view:not(:fullscreen), #now, #keys, #modes, #beat) {
+  display: contents;
+}
+.unit
+  .rig
+  :is(
+    h1,
+    #top,
+    #menu,
+    .who,
+    .frame,
+    #evb,
+    #code,
+    #stage,
+    #roll,
+    #play,
+    #hold,
+    :is(#keys, #modes) button,
+    #now b,
+    #dial,
+    .turn,
+    #now span,
+    #live,
+    #who,
+    #snd,
+    #knob,
+    #power,
+    #evsw,
+    #turn
+  ) {
+  position: absolute;
+  left: calc(var(--x) * var(--p));
+  top: calc(var(--y) * var(--p));
+  width: calc(var(--w) * var(--p));
+  height: calc(var(--h) * var(--p));
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+}
+/* printed on the metal, here only for those who listen to the page */
+.unit h1 {
+  color: transparent;
+  overflow: hidden;
+  pointer-events: none;
+}
+.unit .theme :is(label, #gen) {
+  display: none;
+}
+
+/* the board is a screen: flat squares and pieces under one soft matte film over all of it */
+.unit .frame {
+  /* the glass from edge to edge: the board in a field, so that tall pieces on the last rank stay on the screen,
+     and a strip at the right for the evaluation. --pt --pr --pb --pl: how wide the field is */
+  padding: calc(var(--pt) * var(--p)) calc(var(--pr) * var(--p)) calc(var(--pb) * var(--p))
+    calc(var(--pl) * var(--p));
+  border-radius: calc(var(--round) * var(--p));
+  background: #08090a;
+  box-shadow: none;
+}
+.unit #board {
+  height: 100%;
+}
+.unit #board::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: calc(var(--round) * var(--p));
+  pointer-events: none;
+  /* light from the upper left spreads in the film, the frame throws its shadow on it, and a fine grain */
+  background:
+    url(./device/matte.png) 0 0/64px,
+    radial-gradient(120% 90% at 18% 0, rgb(255 246 230 / 0.15), rgb(255 246 230 / 0.05) 45%, transparent 75%),
+    linear-gradient(rgb(214 220 210 / 0.07) 0 0);
+  box-shadow:
+    inset 0 0 calc(4 * var(--p)) calc(0.5 * var(--p)) rgb(0 0 0 / 0.6),
+    inset 0 calc(10 * var(--p)) calc(16 * var(--p)) calc(-6 * var(--p)) rgb(0 0 0 / 0.38),
+    inset calc(7 * var(--p)) 0 calc(12 * var(--p)) calc(-6 * var(--p)) rgb(0 0 0 / 0.26);
+}
+.unit #board [data-r]::before {
+  top: 3%;
+  left: 4%;
+}
+.unit #board em {
+  bottom: 3%;
+  right: 4%;
+}
+/* small and close to the corner, so that they keep clear of the pieces */
+.unit #board [data-r]::before,
+.unit #board [data-f] em {
+  font-size: max(7.5px, var(--coord) * var(--p));
+}
+/* the evaluation: a column of 32 lamps on the same screen, as high as the board: four lamps to a rank. --n of them from the bottom are our side's */
+.unit #evb,
+.unit #evb.b {
+  --cut: calc(100% - var(--n, 16) / 32 * 100%);
+  border: 0;
+  border-radius: 0;
+  background: #1c221e;
+  mask: repeating-linear-gradient(#000 0 calc(100% / 32 - 2px), transparent 0 calc(100% / 32));
+}
+.unit #evb i,
+.unit #evb::after {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: none;
+  background: #f1efe2;
+  clip-path: inset(var(--cut) 0 0);
+}
+.unit #evb.b i {
+  background: #f1efe2;
+  clip-path: inset(0 0 calc(100% - var(--cut)));
+}
+.unit #evb::after {
+  background: #ff8a3c;
+  clip-path: inset(var(--cut) 0 calc(100% - var(--cut) - 100% / 32));
+}
+/* without it the board stands in the middle of the glass */
+.unit.unit .nobar .frame {
+  --pl: var(--mid);
+  --pr: var(--mid);
+}
+
+/* screens */
+.unit #game {
+  display: none;
+}
+/* the screens speak the language of hardware sequencers: one typewriter font, a solid bar with the name
+   of the page and the tempo on top, a list with a cursor bar. Names and the move are on dot displays */
+.unit :is(#top, #menu, #code, #live button, #now span, #who, #corner > *) {
+  font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+.unit #top {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--p));
+  padding-right: calc(10 * var(--p));
+  background: var(--lcd);
+  color: var(--ground);
+  font-size: max(11px, 12.5 * var(--p));
+  font-weight: 700;
+  text-transform: uppercase;
+  /* the corners of the glass, and the shadow of its frame */
+  border-radius: calc(var(--round) * var(--p)) calc(var(--round) * var(--p)) 0 0;
+  overflow: hidden;
+}
+.unit #top::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 calc(4 * var(--p)) calc(5 * var(--p)) calc(-3 * var(--p)) rgb(40 14 0 / 0.55),
+    inset calc(3 * var(--p)) 0 calc(4 * var(--p)) calc(-3 * var(--p)) rgb(40 14 0 / 0.4);
+}
+.unit #title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.unit #home[hidden] + #title {
+  padding-left: calc(10 * var(--p));
+}
+.unit #meta {
+  flex: none;
+  font-size: 1em;
+}
+.unit #home {
+  flex: none;
+  height: 100%;
+  min-height: 0;
+  padding: 0 calc(10 * var(--p));
+  border: solid var(--ground);
+  border-width: 0 2px 0 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+}
+.unit #home::before {
+  content: '\2039\a0';
+}
+.unit #home:is(:hover, :active) {
+  background: var(--ground);
+  color: var(--lcd);
+}
+.unit #menu {
+  z-index: 2;
+  display: grid;
+  align-content: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--lcd) transparent;
+  counter-reset: row;
+  padding-top: calc(4 * var(--p));
+  border-radius: 0 0 calc(var(--round) * var(--p)) calc(var(--round) * var(--p));
+}
+.unit #menu:has([data-act='game']) {
+  /* one more row looks out, to show that the list goes on */
+  --rows: var(--short);
+}
+.unit #menu:has([data-act='mine']) {
+  /* all of the first page in view */
+  --rows: var(--five);
+}
+.unit #menu[hidden],
+.unit .menu :is(#code, #live) {
+  display: none;
+}
+.unit #menu button {
+  min-height: calc(var(--rows, var(--row)) * var(--p));
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--p));
+  padding: 0 calc(10 * var(--p));
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--lcd);
+  text-align: left;
+  font: inherit;
+  font-size: max(12px, 14 * var(--p));
+}
+.unit #menu svg {
+  flex: none;
+  width: max(18px, 20 * var(--p));
+  aspect-ratio: 1;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+/* rows without a sign are numbered */
+.unit #menu > button:not(.go, :has(svg))::before {
+  counter-increment: row;
+  content: counter(row);
+  min-width: 1.3em;
+  opacity: 0.6;
+}
+.unit #menu b {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.unit #menu small {
+  flex: none;
+  font-size: max(11px, 12 * var(--p));
+  text-transform: uppercase;
+}
+.unit #menu button:disabled {
+  opacity: 0.45;
+}
+.unit #menu > button.cur {
+  background: color-mix(in srgb, var(--lcd) 88%, transparent);
+  color: var(--ground);
+}
+.unit #menu p {
+  margin: 0;
+  padding: calc(4 * var(--p)) calc(10 * var(--p)) calc(3 * var(--p));
+  color: color-mix(in srgb, var(--lcd) 70%, transparent);
+  font-size: max(11px, 11.5 * var(--p));
+  text-transform: uppercase;
+}
+.unit #menu .pick {
+  display: flex;
+  margin: 0 calc(10 * var(--p));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lcd) 45%, transparent);
+}
+.unit #menu .pick button {
+  flex: 1 1 auto;
+  justify-content: center;
+  min-height: calc(var(--row) * 0.8 * var(--p));
+  padding: 0 calc(6 * var(--p));
+  font-size: max(11px, 12.5 * var(--p));
+}
+.unit #menu .pick button[aria-pressed='true'] {
+  background: var(--lcd);
+  color: var(--ground);
+  font-weight: 700;
+}
+.unit #menu .pick button.cur:not([aria-pressed='true']) {
+  background: color-mix(in srgb, var(--lcd) 22%, transparent);
+}
+.unit #menu input {
+  min-width: 0;
+  height: calc(var(--row) * var(--p));
+  margin: calc(4 * var(--p)) calc(10 * var(--p)) 0;
+  padding: 0 calc(10 * var(--p));
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lcd) 45%, transparent);
+  background: none;
+  color: var(--lcd);
+  font: inherit;
+  /* 16 px, or an iPhone zooms the page in */
+  font-size: 16px;
+}
+.unit #menu input::placeholder {
+  color: color-mix(in srgb, var(--lcd) 50%, transparent);
+}
+.unit #menu input:focus-visible {
+  outline: 0;
+  box-shadow: inset 0 0 0 2px var(--lcd);
+}
+.unit #menu #linkm {
+  padding-top: calc(5 * var(--p));
+  text-transform: none;
+  line-height: 1.35;
+}
+.unit #menu .go {
+  margin: calc(6 * var(--p)) calc(10 * var(--p)) 0;
+  box-shadow: inset 0 0 0 1px var(--lcd);
+  text-align: center;
+  text-transform: uppercase;
+}
+.unit #live button {
+  border: 1px solid color-mix(in srgb, var(--lcd) 55%, transparent);
+  border-radius: 0;
+  background: none;
+  color: var(--lcd);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.unit #live button:is(:hover, :active):not(:disabled) {
+  background: var(--lcd);
+  color: var(--ground);
+}
+/* the players: the name, the rating, the lead in material, and a lamp for the side to move, or the points
+   when the game is over. The side is clear from the place, so nothing says it */
+.unit .who {
+  gap: calc(9 * var(--p));
+  padding: 0 calc(9 * var(--p));
+  color: color-mix(in srgb, var(--ink) 88%, transparent);
+  font:
+    400 calc(var(--name) * var(--p)) / 1.2 'Golos Text',
+    sans-serif;
+}
+.unit .who i {
+  display: none;
+}
+.unit .who b {
+  font-size: calc(min(var(--name), (var(--w) - 63 - var(--elo, 0)) / var(--len, 10) / 0.53) * var(--p));
+  font-weight: 400;
+}
+.unit .who.long b {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: calc(min(16, var(--h) * 0.38) * var(--p));
+  line-height: 1.15;
+  white-space: normal;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.unit .who :is(small, em) {
+  flex: none;
+  font: inherit;
+  font-size: calc(var(--name) * 0.7 * var(--p));
+  font-variant-numeric: tabular-nums;
+  opacity: 0.55;
+}
+.unit .who em {
+  margin-left: auto;
+}
+.unit .who s {
+  flex: none;
+  min-width: calc(8 * var(--p));
+  text-align: right;
+  text-decoration: none;
+}
+.unit .who s:empty {
+  height: calc(8 * var(--p));
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.14;
+}
+.unit .who.next s:empty {
+  opacity: 1;
+  background: var(--lcd);
+}
+/* a pawn that is promoted: the choice in the corners of the screens */
+.unit #promo {
+  border-radius: 0;
+}
+/* the end of a game, on the screen of the board */
+.unit #result {
+  /* over the middle of the board, not of the glass */
+  inset: calc(var(--pt) * var(--p)) calc(var(--pr) * var(--p)) calc(var(--pb) * var(--p))
+    calc(var(--pl) * var(--p));
+  width: min(400px, 100% - (var(--pl) + var(--pr) + 16) * var(--p));
+  border-radius: 0;
+  background: #0b100d;
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--lcd) 55%, transparent),
+    0 12px 40px #000c;
+}
+.unit #result button {
+  border-radius: 0;
+  background: none;
+  color: var(--lcd);
+  font:
+    700 max(12px, 13 * var(--p)) 'JetBrains Mono',
+    monospace;
+  text-transform: uppercase;
+}
+.unit #result #rshut {
+  font-size: 22px;
+  font-weight: 400;
+}
+.unit #result div button {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lcd) 55%, transparent);
+}
+.unit #result #ragain {
+  background: var(--lcd);
+  color: var(--ground);
+}
+/* settings are not a part of the device: they lie over the desk */
+.unit #corner {
+  position: fixed;
+  z-index: 5;
+  top: 10px;
+  right: 16px;
+}
+.unit #corner > * {
+  min-width: 36px;
+  min-height: 0;
+  height: 32px;
+  padding: 0;
+  border-radius: 3px;
+  background: rgb(233 236 216 / 0.1);
+  color: #e9ecd8;
+  font-size: 13px;
+  font-weight: 700;
+}
+.unit #corner > [data-link='chrome'] {
+  padding: 0 12px;
+}
+.unit #corner > :hover {
+  background: rgb(233 236 216 / 0.2);
+}
+.unit #corner svg {
+  width: 18px;
+  height: 18px;
+}
+.unit :is(#code, #roll, #stage) {
+  background: none;
+}
+.unit .rig .view:fullscreen #stage {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.unit #code {
+  right: auto;
+  bottom: auto;
+}
+.unit #code {
+  /* a line that does not fit goes out softly */
+  mask: linear-gradient(#000 calc(100% - 14 * var(--p)), transparent);
+  font-size: max(11px, var(--code, 12) * var(--p));
+}
+.unit :is(#now b, #dial) {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font:
+    600 calc(min(var(--now), (var(--w) - 8) / var(--len, 8) / 0.42) * var(--p)) / 1 Handjet,
+    sans-serif;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+/* while a knob turns, its value takes the place of the move */
+.unit #dial {
+  visibility: hidden;
+}
+.unit #now.dial + #dial {
+  visibility: visible;
+  color: var(--lcd);
+}
+.unit #now.dial b {
+  visibility: hidden;
+}
+/* the add-on shows nothing but the picture: what the move was is said only to screen readers,
+   and trouble is told on the screen of the console (say() in src/app.js) */
+.unit #now span {
+  display: block;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.unit #who {
+  display: none;
+}
+.unit #snd {
+  z-index: 3;
+  height: auto;
+}
+.unit #live button {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 8px;
+  font-size: max(13px, 14 * var(--p));
+}
+
+/* keys: the picture of the pressed key lies under the icon */
+.unit :is(#play, #hold, :is(#keys, #modes) button) {
+  isolation: isolate;
+  display: grid;
+  place-content: center;
+  padding: 0;
+  background: none;
+  color: #f4efe0;
+  font-size: max(11px, 14 * var(--p));
+  font-weight: 600;
+  line-height: 1.1;
+  touch-action: manipulation;
+}
+.unit .deck :is(#play, #hold) {
+  min-width: 0;
+}
+/* the name of a key is here for those who listen to the page, and in the tooltip */
+.unit :is(#play, #hold, :is(#keys, #modes) button) span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.unit :is(#play, #hold) svg {
+  width: calc(var(--icon) * var(--p));
+  height: calc(var(--icon) * var(--p));
+}
+.unit :is(#keys, #modes) i {
+  font:
+    800 calc(17 * var(--p)) / 1 Unbounded,
+    sans-serif;
+}
+/* a key that is on glows as a whole: the light, also on the metal around, is in the picture.
+   The sign is printed on the cap: always the same colour, only the lamp under it makes it brighter */
+.unit :is(#play, #hold, :is(#keys, #modes) button) :is(svg, i) {
+  opacity: 0.68;
+}
+.unit .deck #play:is(:active, [data-on='1'], [data-on='2']),
+.unit .deck #hold:is(:active, [data-on='1']),
+.unit :is(#keys, #modes) button:is(:active:not(:disabled), [aria-pressed='true']) {
+  :is(svg, i) {
+    opacity: 1;
+    filter: drop-shadow(0 0 calc(5 * var(--p)) #ffdca066) drop-shadow(0 0.5px 1px #7a260099);
+  }
+}
+.unit :is(#keys, #modes) button:disabled {
+  opacity: 0.5;
+}
+.unit :is(#play, #hold, :is(#keys, #modes) button)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--halo, -16) * var(--p));
+  opacity: 0;
+  background: var(--down) 0 0/100% 100%;
+}
+.unit #keys button::before {
+  background: var(--genres) 0 calc(var(--i) / 5 * 100%) / 100% 600%;
+}
+.unit #modes button::before {
+  background: var(--modes) 0 calc(var(--i) / 2 * 100%) / 100% 300%;
+}
+.unit #modes i {
+  font-size: calc(15 * var(--p));
+}
+.unit :is(#play, #hold, :is(#keys, #modes) button):active:not(:disabled)::before,
+.unit :is(#keys, #modes) button[aria-pressed='true']::before,
+.unit #hold[data-on='1']::before,
+.unit #play:is([data-on='1'], [data-on='2'])::before {
+  opacity: 1;
+}
+/* icons stand in the middle of the key with the side of it that the camera sees. A key that goes down
+   moves towards the middle of the picture, and its icon with it */
+.unit :is(#play, #hold, :is(#keys, #modes) button) :is(svg, i) {
+  --to: var(--seat);
+  translate: calc((var(--x) + var(--w) / 2 - var(--W) / 2) * var(--to) * var(--p))
+    calc((var(--y) + var(--h) / 2 - var(--H) / 2) * var(--to) * var(--p));
+}
+.unit
+  :is(
+    #hold[data-on='1'],
+    #play:is([data-on='1'], [data-on='2']),
+    :is(#keys, #modes) [aria-pressed='true'],
+    :is(#play, #hold, :is(#keys, #modes) button):active:not(:disabled)
+  )
+  :is(svg, i) {
+  --to: var(--fall);
+}
+.unit
+  :is(
+    #home,
+    #menu button,
+    #play,
+    #hold,
+    #corner > *,
+    #power,
+    #evsw,
+    #turn,
+    :is(#keys, #modes) button
+  ):focus-visible {
+  outline-color: var(--lcd);
+  outline-offset: -2px;
+}
+
+/* the power of the add-on: the picture shows it on, this one lies over it when it is off */
+.unit :is(#power, #evsw, #turn) {
+  padding: 0;
+  background: none;
+  touch-action: none;
+  cursor: pointer;
+}
+/* easier to hit than the lever itself */
+.unit :is(#power, #evsw, #turn)::after {
+  content: '';
+  position: absolute;
+  inset: -6px -2px;
+}
+/* the evaluation beside the board has one of its own */
+.unit .nobar #evsw {
+  background: var(--evsw) 0 0/100% 100%;
+}
+/* and so has the side at the bottom of the board */
+.unit .turned #turn {
+  background: var(--side) 0 0/100% 100%;
+}
+.unit :is(#evsw, #turn) b {
+  position: absolute;
+  left: 50%;
+  top: 94%;
+  translate: -50%;
+  font-size: max(9px, var(--tag, 12.5) * var(--p));
+  font-weight: 600;
+  line-height: 1.1;
+  color: color-mix(in srgb, var(--ink) 80%, #3c7a58);
+}
+.unit .dark #power {
+  background: var(--off) 0 0/100% 100%;
+}
+.unit .rig #stage {
+  /* the picture is light on the glass: the shadow of the frame stays on it */
+  mix-blend-mode: screen;
+  border-radius: calc(var(--round) * var(--p));
+  transition:
+    scale 0.22s cubic-bezier(0.6, 0, 0.8, 0.4),
+    opacity 0.1s 0.16s;
+}
+/* it goes out like a tube: to a line, then to nothing */
+.unit .dark .view:not(:fullscreen) #stage {
+  scale: 1 0.008;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .unit .rig #stage {
+    transition: none;
+  }
+}
+
+/* the knobs: a column of the strip for each, a row for each angle. The effects are the second row of the case */
+.unit .turn {
+  --r: 0;
+  --strip: var(--beat);
+  display: grid;
+  align-items: end;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+}
+@property --turn {
+  syntax: '<integer>';
+  inherits: true;
+  initial-value: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .unit .glide .turn {
+    transition: --turn 0.7s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+}
+.unit .turn::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(60 * var(--p));
+  background: var(--strip) calc(var(--i) / 4 * 100%) calc(var(--turn) / 40 * 100%) / 500% 4100%;
+}
+.unit .turn.fx {
+  --r: 1;
+  --strip: var(--fx);
+}
+.unit :is(.turn, #knob) b {
+  /* the name is on the case and the cap stands over it: the camera sees them a little apart */
+  translate: calc((var(--x) + var(--w) / 2 - var(--W) / 2) * var(--lean) * var(--p));
+  font-size: max(9px, var(--tag, 12.5) * var(--p));
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+  color: color-mix(in srgb, var(--ink) 80%, #3c7a58);
+}
+.unit .turn.off {
+  cursor: default;
+}
+.unit .turn.off b {
+  opacity: 0.45;
+}
+.unit .turn input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.unit .turn:has(:focus-visible) {
+  outline: 2px solid var(--lcd);
+}
+
+#knob {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  .unit main {
+    /* the three devices take 1476 x 875; the rest is the desk around them */
+    --p: min(1.5px, 100vw / 1502, 100dvh / 928);
+    height: 100dvh;
+    display: grid;
+    place-content: center;
+    /* a little lower than the middle: the settings are at the top */
+    padding-top: calc(32 * var(--p));
+  }
+  .unit #corner {
+    top: 5px;
+  }
+  .unit #corner > * {
+    height: 29px;
+  }
+  /* the desk around the device, for windows larger than the sharp picture */
+  .unit main::before {
+    content: '';
+    position: absolute;
+    left: calc(50% - 1535.8 * var(--p));
+    top: calc(50% - 944.6 * var(--p));
+    width: calc(3071.5 * var(--p));
+    height: calc(1921 * var(--p));
+    background: url(./device/desk-wide.webp) 0 0/100% 100%;
+  }
+  .unit .rig {
+    --W: 1535.8;
+    --mid: 34.3;
+    --short: 40;
+    --row: 42;
+    --five: 36.5;
+    --H: 960.6;
+    --case: url(./device/desk-case.webp);
+    --cables: url(./device/desk-cables.webp);
+    --lx: -660.4;
+    --ly: -660.4;
+    --lw: 2856.6;
+    --lh: 1621;
+    --genres: url(./device/desk-genres.webp);
+    --beat: url(./device/desk-beat.webp);
+    --fx: url(./device/desk-fx.webp);
+    --modes: url(./device/desk-modes.webp);
+    --off: url(./device/desk-off.webp);
+    --evsw: url(./device/desk-eval.webp);
+    --side: url(./device/desk-side.webp);
+    --round: 5;
+    --pt: 19.2;
+    --pr: 47.7;
+    --pb: 18;
+    --pl: 20.9;
+    --coord: 11.5;
+    --now: 20;
+    --tag: 11.5;
+    --code: 13.5;
+    --icon: 30;
+    --halo: -13.2;
+    --name: 21;
+    --seat: 0;
+    --fall: 0;
+    --lean: 0;
+  }
+  .unit #play {
+    --x: 1397.7;
+    --y: 181.3;
+    --w: 72.6;
+    --h: 71.4;
+    --down: url(./device/desk-down-play.webp);
+  }
+  .unit #hold {
+    --x: 1397.7;
+    --y: 264.2;
+    --w: 72.6;
+    --h: 71.4;
+    --down: url(./device/desk-down-pause.webp);
+  }
+  .unit #keys button {
+    --x: calc(819.5 + 70.84 * var(--c));
+    --y: calc(72 + 64.24 * var(--l));
+    --w: 62.4;
+    --h: 58.8;
+  }
+  .unit .turn {
+    --x: calc(1075.5 + 55.05 * var(--i));
+    --y: calc(64.3 + 64.54 * var(--r));
+    --w: 47;
+    --h: 68;
+  }
+  .unit h1 {
+    --x: 50;
+    --y: 74;
+    --w: 170;
+    --h: 50;
+  }
+  .unit #top {
+    --x: 808.4;
+    --y: 225.4;
+    --w: 547;
+    --h: 30.3;
+  }
+  .unit .frame {
+    --x: 58.9;
+    --y: 163.6;
+    --w: 672.6;
+    --h: 641.2;
+  }
+  .unit #evb {
+    --x: 700.4;
+    --y: 182.4;
+    --w: 14.4;
+    --h: 604;
+  }
+  /* a long name needs the whole window */
+  .unit .who.tight {
+    --elo: 0 !important;
+  }
+  .unit .who.tight small {
+    display: none;
+  }
+  .unit #far {
+    --x: 511.7;
+    --y: 77.9;
+    --w: 222.3;
+    --h: 42;
+  }
+  .unit #near {
+    --x: 511.7;
+    --y: 844;
+    --w: 222.3;
+    --h: 42;
+  }
+  .unit #menu {
+    --x: 808.4;
+    --y: 255.7;
+    --w: 547;
+    --h: 187;
+  }
+  .unit #code {
+    --x: 808.7;
+    --y: 256.7;
+    --w: 545.1;
+    --h: 184.5;
+  }
+  /* room for the keys under the code, when there are any: a game without moves has nothing to take back */
+  .unit .live:has(#live button:not([hidden])) #code {
+    --x: 808.7;
+    --y: 256.7;
+    --w: 545.1;
+    --h: 137.5;
+  }
+  .unit #stage {
+    --x: 808.4;
+    --y: 584.1;
+    --w: 548.3;
+    --h: 299.4;
+  }
+  .unit #modes button {
+    --x: 1407.3;
+    --y: calc(692.8 + 65.44 * var(--i));
+    --w: 58.8;
+    --h: 56.4;
+  }
+  .unit #power {
+    --x: 1406.1;
+    --y: 634;
+    --w: 56.4;
+    --h: 55.8;
+  }
+  .unit #evsw {
+    --x: 191.5;
+    --y: 831.5;
+    --w: 61.2;
+    --h: 63.6;
+  }
+  .unit #turn {
+    --x: 258.8;
+    --y: 831.5;
+    --w: 61.2;
+    --h: 63.6;
+  }
+  .unit #live {
+    --x: 814.7;
+    --y: 398.3;
+    --w: 533.1;
+    --h: 38;
+  }
+  .unit #snd {
+    --x: 808.7;
+    --y: 256.7;
+    --w: 545.1;
+  }
+  .unit #roll {
+    --x: 808.4;
+    --y: 472.4;
+    --w: 547.2;
+    --h: 45;
+  }
+  .unit :is(#now b, #dial) {
+    --x: 1386.5;
+    --y: 367.4;
+    --w: 91.5;
+    --h: 42.9;
+  }
+  .unit #knob {
+    --x: 1381.3;
+    --y: 54.7;
+    --w: 112;
+    --h: 113;
+    z-index: 1;
+    display: grid;
+    align-items: end;
+    cursor: ns-resize;
+    touch-action: none;
+  }
+  .unit #knob::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(108 * var(--p));
+    background: url(./device/desk-knob.webp) 0 calc(var(--turn) / 40 * 100%) / 100% 4100%;
+  }
+  .unit #knob input {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .unit #knob:focus-within {
+    outline: 3px solid var(--lcd);
+  }
+  .unit #knob:not(:has(:focus-visible)) {
+    outline: 0;
+  }
+}
+
+@media (max-width: 999px) {
+  .unit main {
+    --p: min(100vw / 390, 1.7px);
+    /* a strip of the desk for the settings */
+    padding-top: 48px;
+  }
+  .unit #corner > * {
+    min-width: 40px;
+    height: 36px;
+  }
+  .unit #corner {
+    position: absolute;
+    top: -42px;
+    right: 12px;
+  }
+  .unit .rig {
+    --W: 390;
+    --H: 1640.7;
+    --short: 40;
+    --mid: 15.9;
+    --row: 48;
+    --five: 40.8;
+    --case: url(./device/phone-case.webp);
+    --cables: url(./device/phone-cables.webp);
+    --lx: 366.7;
+    --ly: 0;
+    --lw: 303.3;
+    --lh: 1640.7;
+    --genres: url(./device/phone-genres.webp);
+    --beat: url(./device/phone-beat.webp);
+    --fx: url(./device/phone-fx.webp);
+    --modes: url(./device/phone-modes.webp);
+    --off: url(./device/phone-off.webp);
+    --evsw: url(./device/phone-eval.webp);
+    --side: url(./device/phone-side.webp);
+    --round: 4;
+    --pt: 9.5;
+    --pr: 22.5;
+    --pb: 10.6;
+    --pl: 9.3;
+    --coord: 8;
+    --now: 28;
+    --icon: 22;
+    --name: 16.5;
+    --seat: 0;
+    --fall: 0;
+    --lean: 0;
+    margin: 0 auto;
+  }
+  /* the desk around the picture has its colour (DESK in relight.py), and the picture melts into it */
+  .unit main {
+    isolation: isolate;
+  }
+  .unit main::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #26211f;
+  }
+  .unit .rig::before {
+    mask: linear-gradient(transparent, #000 calc(8 * var(--p)) calc(100% - 9 * var(--p)), transparent);
+  }
+  .unit #play {
+    --x: 22.3;
+    --y: 600.3;
+    --w: 51.7;
+    --h: 57.7;
+    --down: url(./device/phone-down-play.webp);
+  }
+  .unit #hold {
+    --x: 83;
+    --y: 600.3;
+    --w: 52.3;
+    --h: 57.7;
+    --down: url(./device/phone-down-pause.webp);
+  }
+  .unit #keys button {
+    --x: calc(26.3 + 54.53 * var(--i));
+    --y: 689;
+    --w: 43.3;
+    --h: 44.3;
+  }
+  .unit .turn {
+    --x: calc(21 + 65.83 * var(--i));
+    --y: calc(754.5 + 77.67 * var(--r));
+    --w: 64;
+    --h: 71;
+  }
+  .unit h1 {
+    --x: 48;
+    --y: 43;
+    --w: 210;
+    --h: 26;
+  }
+  /* the name of the game needs the room */
+  .unit body:not(.menu) #meta {
+    display: none;
+  }
+  /* the bar is high enough for two lines */
+  .unit #title {
+    display: -webkit-box;
+    line-height: 1.2;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .unit #top {
+    --x: 25.8;
+    --y: 927.2;
+    --w: 325;
+    --h: 42;
+  }
+  .unit .frame {
+    --x: 27.8;
+    --y: 160.1;
+    --w: 326.2;
+    --h: 314.5;
+  }
+  .unit #evb {
+    --x: 338.4;
+    --y: 169.6;
+    --w: 8.7;
+    --h: 294.4;
+  }
+  .unit #far {
+    --x: 27.6;
+    --y: 103.1;
+    --w: 326.2;
+    --h: 35.4;
+  }
+  .unit #near {
+    --x: 27.2;
+    --y: 500.1;
+    --w: 240.6;
+    --h: 31.1;
+  }
+  .unit #menu {
+    --x: 25.8;
+    --y: 969.2;
+    --w: 325;
+    --h: 208.6;
+  }
+  .unit #code {
+    --x: 26.3;
+    --y: 971;
+    --w: 324.3;
+    --h: 205.3;
+  }
+  /* room for the keys under the code, when there are any: a game without moves has nothing to take back */
+  .unit .live:has(#live button:not([hidden])) #code {
+    --x: 26.3;
+    --y: 971;
+    --w: 324.3;
+    --h: 155.3;
+  }
+  .unit #stage {
+    --x: 26.1;
+    --y: 1390.5;
+    --w: 331.4;
+    --h: 209.2;
+  }
+  .unit #modes button {
+    --x: calc(106.8 + 56.87 * var(--i));
+    --y: 1324.3;
+    --w: 42.3;
+    --h: 43.7;
+  }
+  .unit #power {
+    --x: 32;
+    --y: 1319.3;
+    --w: 38;
+    --h: 54.7;
+  }
+  .unit #evsw {
+    --x: 299;
+    --y: 36.7;
+    --w: 38;
+    --h: 48.7;
+  }
+  .unit #turn {
+    --x: 224.3;
+    --y: 36.7;
+    --w: 38;
+    --h: 48.7;
+  }
+  /* on the steel plate: dark, beside the switch */
+  .unit :is(#evsw, #turn) b {
+    left: 0;
+    top: 62%;
+    translate: -100%;
+    color: #1f1d1a;
+  }
+  .unit #live {
+    --x: 30.3;
+    --y: 1130.3;
+    --w: 316.3;
+    --h: 42;
+  }
+  .unit #snd {
+    --x: 26.3;
+    --y: 973;
+    --w: 324.3;
+  }
+  .unit #roll {
+    --x: 26.2;
+    --y: 1201.7;
+    --w: 243.5;
+    --h: 61.3;
+  }
+  .unit :is(#now b, #dial) {
+    --x: 148.9;
+    --y: 601.3;
+    --w: 132.6;
+    --h: 54.6;
+  }
+}
+/* where the page is wider than the picture, also its sides melt */
+@media (min-width: 664px) and (max-width: 999.98px) {
+  .unit .rig::before {
+    mask:
+      linear-gradient(transparent, #000 calc(8 * var(--p)) calc(100% - 9 * var(--p)), transparent),
+      linear-gradient(90deg, transparent, #000 calc(4 * var(--p)) calc(100% - 9 * var(--p)), transparent);
+    mask-composite: intersect;
+  }
+}
+
+/* the settings in the same hand */
+.unit #set {
+  border-radius: 6px;
+  background: #101512;
+  --lcd: #ffb27d;
+}
+.unit #set > .top {
+  background: #101512;
+}
+.unit #set :is(h2, h3, summary, .brd p, .gen button, #shut) {
+  font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+.unit #set :is(h3, summary, .brd p) {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--lcd);
+}
+.unit #set > .top h2 {
+  font-size: 16px;
+  text-transform: uppercase;
+}
+.unit #set :is(button, select) {
+  border-radius: 3px;
+}
+.unit #set .gen button {
+  font-size: 14px;
+}
+.unit #set .gen button[aria-pressed='true'] {
+  background: var(--lcd);
+  color: #17100a;
+}
+.unit #set .lv {
+  margin-top: 14px;
+}
+.unit #set #shut {
+  font:
+    400 14px 'JetBrains Mono',
+    monospace;
+}
+.unit #set #pcs button {
+  font-size: 14px;
+}
+
+/* the page before everything is here, see src/loading.js: the logo and a line that fills. On a quick visit
+   it is over before the logo comes up */
+#loading {
+  display: none;
+}
+html:is(.loading, .loaded) #loading {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 30px;
+  background: #1b1715;
+}
+html.loading {
+  overflow: hidden;
+}
+html.loading main {
+  visibility: hidden;
+}
+html.loaded #loading {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s;
+}
+#loading :is(svg, p) {
+  animation: come 0.4s 0.25s backwards;
+}
+#loading svg {
+  width: 264px;
+}
+#loading p {
+  width: 264px;
+  height: 2px;
+  margin: 0;
+  background: #ece7d326;
+}
+#loading i {
+  display: block;
+  height: 100%;
+  background: #ff8a3c;
+  transform-origin: 0;
+  scale: 0 1;
+  transition: scale 0.25s;
+}
+@keyframes come {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.loaded #loading {
+    transition: none;
+  }
+}

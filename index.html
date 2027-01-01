@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Chess Sequencer</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Great chess games as music: from one player's side, from the other's, or the whole game."
+    />
+    <meta property="og:title" content="Chess Sequencer" />
+    <meta
+      property="og:description"
+      content="Great chess games as music: from one player's side, from the other's, or the whole game."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#20402f" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <!-- not in the way of the first paint: src/loading.js waits for it -->
+    <link id="fonts" rel="stylesheet" media="print" onload="this.media = 'all'" href="./fonts.css" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./device.css" />
+    <script>
+      /* colours of the last theme, so that the page does not blink */
+      try {
+        document.documentElement.style.cssText = localStorage.chessTheme || '';
+        document.documentElement.classList.toggle('unit', localStorage.chessUnit !== '0');
+      } catch {}
+      if (document.documentElement.classList.contains('unit'))
+        document.documentElement.classList.add('loading');
+    </script>
+  </head>
+  <body>
+    <div id="loading" role="status" aria-label="Loading">
+      <!-- the logo with the proportions it has on the case: logo() in scripts/device/compose.py -->
+      <svg viewBox="0 0 211.90 63.58" fill="#ece7d3" aria-hidden="true">
+        <path
+          fill-rule="evenodd"
+          transform="translate(-5.81 -3.00)"
+          d="M50.87 22.73L51.99 22.34L52.71 22.01L53.73 21.41L54.37 20.95L54.97 20.44L55.79 19.58L56.5 18.64L56.92 17.97L57.27 17.26L57.71 16.16L58.01 15.02L58.13 14.24L58.2 13.05L58.17 12.27L58.01 11.09L57.82 10.33L57.43 9.21L57.1 8.49L56.72 7.8L56.04 6.83L55.53 6.23L54.67 5.41L53.73 4.69L53.06 4.28L51.99 3.77L51.25 3.49L50.11 3.19L49.33 3.07L48.14 3L47.36 3.03L46.18 3.19L45.41 3.38L44.66 3.62L43.93 3.92L42.89 4.48L42.23 4.92L41.32 5.67L40.76 6.23L40.25 6.83L39.78 7.47L39.19 8.49L38.86 9.21L38.58 9.95L38.37 10.71L38.21 11.48L38.12 12.27L38.09 13.05L38.14 14.01L39.78 14.55L41.18 15.17L42.56 15.9L43.89 16.76L45.58 18.08L47.09 19.54L48.42 21.12L49 21.95L49.63 23ZM44.21 35L44.96 34.88L46 34.59L46.94 34.17L47.77 33.62L48.48 32.95L49.05 32.17L49.48 31.29L49.76 30.32L49.9 29.28L49.87 28.18L49.7 27.04L49.37 25.86L48.9 24.68L48.29 23.5L47.54 22.34L46.98 21.59L46.04 20.5L45 19.47L44.26 18.83L43.09 17.93L41.85 17.14L40.58 16.45L39.28 15.89L38.41 15.58L37.11 15.22L35.83 15.01L35.01 14.94L33.81 14.95L32.68 15.1L31.64 15.39L30.7 15.81L29.86 16.36L29.16 17.03L28.76 17.54L28.28 18.39L27.95 19.33L27.77 20.35L27.74 21.43L27.86 22.56L28.06 23.44L29.54 22.02L30.41 21.06L31.52 19.72L32.29 19.03L33.02 18.59L33.82 18.28L34.66 18.08L35.54 18L36.74 18.05L37.97 18.27L39.18 18.66L40.41 19.22L41.55 19.89L42.85 20.88L43.81 21.81L44.66 22.81L45.52 24.15L45.82 24.75L46.14 25.56L46.45 26.77L46.54 27.58L46.55 28.15L46.38 29.27L46.21 29.81L45.99 30.32L45.65 30.87L44.78 32.04L44.04 33.13L42.93 35.05ZM22.14 28.62L20.85 29.06L19.51 29.4L21 29.72L22.4 30.13L23.79 30.62L25.22 31.22L26.59 31.89L27.94 32.64L29.25 33.46L31.12 34.81L32.36 35.83L33.51 36.88L35.08 38.52L36.07 39.69L36.99 40.93L37.81 42.17L38.54 43.43L39.21 44.79L39.25 42.86L39.5 40.85L39.91 38.95L40.52 37.01L41.17 35.42L41.85 34.05L43.05 32.03L44.61 29.86L44.94 29.14L45.08 28.54L45.13 27.9L45.08 27.22L44.88 26.28L44.62 25.57L44.15 24.61L43.7 23.91L43.17 23.23L42.37 22.37L41.47 21.59L40.5 20.91L39.22 20.22L38.16 19.81L37.11 19.54L36.1 19.42L35.14 19.45L34.26 19.63L33.49 19.95L32.83 20.41L31.22 22.3L30.15 23.44L28.87 24.62L27.52 25.69L26.12 26.65L24.85 27.4L23.54 28.05ZM38.35 56.2L38.76 55.29L39.07 54.33L39.28 53.31L39.4 51.7L39.29 50.01L39.08 48.85L38.78 47.67L38.13 45.88L37.28 44.08L36.59 42.9L35.82 41.73L34.51 40.03L33.54 38.94L31.97 37.38L30.84 36.41L29.07 35.06L27.83 34.24L26.56 33.49L25.27 32.81L23.3 31.95L21.98 31.49L20.01 30.95L18.08 30.62L16.82 30.52L15.01 30.54L13.86 30.67L12.23 31.04L11.23 31.4L10.29 31.85L9.03 32.68L8.3 33.34L7.36 34.46L6.85 35.3L6.28 36.68L5.92 38.19L5.82 39.25L5.81 40.35L6 42.07L6.42 43.83L6.83 45.02L7.61 46.82L8.26 48.01L8.99 49.19L10.24 50.91L11.66 52.56L12.69 53.61L14.36 55.09L16.13 56.44L17.37 57.26L19.28 58.36L21.24 59.28L22.56 59.79L23.88 60.21L25.84 60.68L27.75 60.94L29.6 60.99L30.77 60.91L32.44 60.61L33.48 60.29L34.91 59.65L36.17 58.82L36.9 58.16L37.55 57.43ZM28.46 51.11L27.95 51.48L27.58 51.69L26.95 51.93L26.51 52.04L25.54 52.15L24.23 52.07L22.86 51.74L21.48 51.18L20.14 50.42L18.9 49.47L17.8 48.38L17.05 47.44L16.31 46.2L15.8 44.94L15.63 44.2L15.56 43.72L15.55 43.02L15.6 42.57L15.74 41.94L15.9 41.55L16.2 41.01L16.45 40.69L16.9 40.26L17.25 40.02L17.62 39.81L18.25 39.57L18.93 39.41L19.66 39.35L20.97 39.43L22.34 39.76L23.72 40.32L25.06 41.08L26.3 42.03L27.4 43.12L27.98 43.82L28.48 44.55L29.12 45.8L29.52 47.05L29.61 47.54L29.65 48.25L29.6 48.93L29.52 49.35L29.39 49.76L29.11 50.32L28.88 50.65ZM36.63 54.31L35.54 53.65L35.76 53.06L35.97 52.26L36.09 51.42L36.14 50.55L36.05 49.19L35.89 48.25L35.68 47.46L36.79 47.6L37.01 48.46L37.18 49.47L37.28 50.95L37.23 51.9L36.99 53.25ZM8.57 37.19L9.66 37.85L9.44 38.44L9.23 39.24L9.1 40.08L9.06 40.95L9.15 42.31L9.31 43.25L9.52 44.04L8.41 43.9L8.19 43.04L8.02 42.02L7.93 41.03L7.97 39.6L8.21 38.25ZM33.74 52.55L32.65 51.88L32.98 50.81L33.08 50.15L33.12 49.48L33.05 48.42L32.76 47.07L33.87 47.22L34.12 48.31L34.25 49.5L34.22 50.63L34.03 51.7ZM11.46 38.95L12.55 39.62L12.22 40.69L12.12 41.34L12.08 42.02L12.15 43.08L12.44 44.42L11.33 44.28L11.08 43.19L10.95 42L10.98 40.87L11.17 39.8ZM27.95 49.3L28.24 48.5L28.31 47.58L28.16 46.6L27.79 45.59L27.23 44.58L26.49 43.62L25.6 42.74L24.8 42.11L23.95 41.58L22.84 41.06L21.72 40.72L20.64 40.57L19.63 40.62L18.73 40.87L17.99 41.31L17.42 41.91L17.05 42.67L16.93 43.18L16.89 43.73L17 44.7L17.32 45.71L17.84 46.72L18.55 47.69L19.42 48.59L20.4 49.39L21.47 50.04L22.59 50.52L23.7 50.83L24.77 50.93L25.76 50.84L26.63 50.56L27.08 50.29L27.46 49.97ZM23.85 46.9L23.67 47.02L23.44 47.1L22.89 47.09L22.36 46.91L21.81 46.55L21.41 46.11L21.14 45.58L21.1 45.07L21.16 44.85L21.28 44.66L21.45 44.52L21.67 44.43L21.97 44.38L22.25 44.4L22.84 44.59L23.39 44.95L23.82 45.44L24.07 45.98L24.09 46.48L24.02 46.69Z"
+        />
+        <path
+          transform="matrix(0.2792 0 0 0.2792 -43.5528 -14.8139)"
+          d="M433.2 128.1Q438.1 128.1 442.5 126.6Q446.8 125.1 449.1 123.6L458.3 141.9Q455.4 144.4 448.3 146.9Q441.2 149.5 431.5 149.5Q422.4 149.5 414.4 146.3Q406.4 143.2 400.3 137.5Q394.1 131.8 390.6 124Q387.2 116.3 387.2 107.2Q387.2 98.1 390.6 90.3Q394.1 82.5 400.3 76.8Q406.4 71 414.4 67.8Q422.4 64.7 431.5 64.7Q441.2 64.7 448.3 67.2Q455.4 69.8 458.3 72.2L449.1 90.5Q446.8 89 442.5 87.5Q438.1 86 433.2 86Q427.1 86 422.8 87.8Q418.5 89.7 415.8 92.7Q413.1 95.7 411.8 99.5Q410.6 103.2 410.6 107Q410.6 110.9 411.8 114.7Q413.1 118.4 415.8 121.5Q418.5 124.5 422.8 126.3Q427.1 128.1 433.2 128.1ZM501.6 95.6Q507.1 95.6 512.3 97.8Q517.5 100 520.9 104.7Q524.3 109.5 524.3 117.2V148H502.3V120.7Q502.3 116.1 500.3 113.5Q498.3 111 494.6 111Q492.1 111 489.9 112.3Q487.7 113.5 486.3 115.7Q484.9 118 484.9 121V148H463V62.7H484.9V104Q485.7 102 488.1 100Q490.4 98.1 494 96.9Q497.5 95.6 501.6 95.6ZM546.7 127Q547 129 548.4 130.6Q549.8 132.1 552.1 132.9Q554.5 133.7 557.6 133.7Q560.7 133.7 563.4 133.3Q566.1 132.8 568.3 132Q570.5 131.2 571.7 130.2L579.8 143.9Q578.5 145 575.7 146.3Q573 147.6 568.2 148.6Q563.5 149.5 556.1 149.5Q547.5 149.5 540.7 146.5Q533.9 143.4 530 137.3Q526 131.2 526 122Q526 114.6 529.3 108.6Q532.7 102.6 539 99.1Q545.3 95.6 554.3 95.6Q563 95.6 569.3 98.6Q575.6 101.6 579 107.7Q582.4 113.8 582.4 123.1Q582.4 123.6 582.4 125.1Q582.3 126.5 582.2 127ZM561.8 117.1Q561.7 115 560.9 113.4Q560 111.8 558.5 110.9Q557 109.9 554.7 109.9Q552.5 109.9 550.8 110.8Q549.2 111.7 548.2 113.3Q547.3 114.8 547.2 117.1ZM610 95.6Q615.4 95.6 619.8 96.5Q624.2 97.3 627.2 98.4Q630.1 99.4 630.9 100L624 112.7Q622.9 111.9 619.7 110.6Q616.5 109.3 612.6 109.3Q610.1 109.3 608.5 109.9Q606.8 110.5 606.8 111.8Q606.8 113.2 608.7 114.1Q610.7 115 614.6 115.7Q618.1 116.4 622 118Q625.9 119.6 628.6 122.7Q631.3 125.9 631.3 131.3Q631.3 136.9 628.8 140.5Q626.3 144.1 622.3 146.1Q618.3 148 613.7 148.7Q609.1 149.5 604.9 149.5Q598.7 149.5 594.2 148.4Q589.6 147.3 587 145.9Q584.3 144.6 583.3 143.8L590 129.6Q591.6 130.9 595.3 132.6Q598.9 134.3 602.8 134.3Q606.3 134.3 608 133.5Q609.8 132.7 609.8 131.4Q609.8 130.3 608.9 129.6Q608.1 128.9 606.4 128.4Q604.7 127.9 602.2 127.4Q599.9 126.9 597.1 125.9Q594.3 124.9 591.8 123Q589.3 121.2 587.6 118.3Q586 115.4 586 111.3Q586 105.9 589.5 102.5Q592.9 99 598.4 97.3Q603.9 95.6 610 95.6ZM659.1 95.6Q664.4 95.6 668.9 96.5Q673.3 97.3 676.2 98.4Q679.2 99.4 679.9 100L673 112.7Q671.9 111.9 668.7 110.6Q665.6 109.3 661.7 109.3Q659.2 109.3 657.5 109.9Q655.8 110.5 655.8 111.8Q655.8 113.2 657.8 114.1Q659.7 115 663.6 115.7Q667.2 116.4 671.1 118Q675 119.6 677.7 122.7Q680.4 125.9 680.4 131.3Q680.4 136.9 677.9 140.5Q675.4 144.1 671.4 146.1Q667.4 148 662.8 148.7Q658.1 149.5 654 149.5Q647.7 149.5 643.2 148.4Q638.7 147.3 636 145.9Q633.3 144.6 632.3 143.8L639 129.6Q640.6 130.9 644.3 132.6Q647.9 134.3 651.8 134.3Q655.3 134.3 657.1 133.5Q658.8 132.7 658.8 131.4Q658.8 130.3 658 129.6Q657.1 128.9 655.5 128.4Q653.8 127.9 651.2 127.4Q648.9 126.9 646.1 125.9Q643.4 124.9 640.8 123Q638.3 121.2 636.7 118.3Q635.1 115.4 635.1 111.3Q635.1 105.9 638.5 102.5Q642 99 647.5 97.3Q652.9 95.6 659.1 95.6ZM420 171.7Q427.8 171.7 433.8 173.4Q439.7 175.1 443.4 176.9Q447.1 178.8 447.9 179.5L437.6 196.8Q436.6 196.1 434.2 194.7Q431.7 193.3 428.6 192.3Q425.5 191.2 422.4 191.2Q418.4 191.2 415.9 192.4Q413.4 193.7 413.4 196.4Q413.4 198.2 414.7 199.7Q416.1 201.2 419.1 202.7Q422.1 204.1 427.1 205.9Q431.8 207.5 435.8 209.8Q439.8 212.1 442.7 215.3Q445.7 218.4 447.4 222.5Q449.1 226.6 449.1 231.8Q449.1 238.3 446.4 243Q443.7 247.7 439.1 250.7Q434.6 253.7 428.9 255.1Q423.2 256.5 417.3 256.5Q408.4 256.5 401.5 254.5Q394.6 252.6 390.4 250.3Q386.1 248 385.2 247.1L395.9 229.1Q396.5 229.6 398.8 230.9Q401 232.1 404.1 233.5Q407.3 234.8 410.7 235.8Q414.2 236.7 417.3 236.7Q422 236.7 424.3 235.1Q426.6 233.5 426.6 230.8Q426.6 228.7 425.2 227.1Q423.7 225.4 420.5 223.8Q417.3 222.1 411.9 220.1Q406.6 218.1 401.9 215Q397.2 211.9 394.2 207.1Q391.3 202.2 391.3 195.1Q391.3 187.8 395.4 182.6Q399.4 177.3 406 174.5Q412.6 171.7 420 171.7ZM472.3 234Q472.5 236 473.9 237.6Q475.3 239.1 477.7 239.9Q480 240.7 483.1 240.7Q486.2 240.7 488.9 240.3Q491.7 239.8 493.8 239Q496 238.2 497.2 237.2L505.3 250.9Q504 252 501.3 253.3Q498.5 254.6 493.8 255.6Q489 256.5 481.6 256.5Q473.1 256.5 466.3 253.5Q459.4 250.4 455.5 244.3Q451.5 238.2 451.5 229Q451.5 221.6 454.9 215.6Q458.2 209.6 464.6 206.1Q470.9 202.6 479.9 202.6Q488.5 202.6 494.8 205.6Q501.1 208.6 504.5 214.7Q507.9 220.8 507.9 230.1Q507.9 230.6 507.9 232.1Q507.9 233.5 507.8 234ZM487.3 224.1Q487.2 222 486.4 220.4Q485.6 218.8 484 217.9Q482.5 216.9 480.2 216.9Q478 216.9 476.4 217.8Q474.7 218.7 473.8 220.3Q472.8 221.8 472.7 224.1ZM552.1 280.8V247.4Q551.5 248.6 549.5 250.8Q547.4 253 543.9 254.7Q540.3 256.5 535.1 256.5Q527.6 256.5 522.1 252.8Q516.6 249 513.6 242.9Q510.7 236.8 510.7 229.6Q510.7 222.4 513.4 216.3Q516.2 210.1 521.4 206.4Q526.7 202.6 534.2 202.6Q538.8 202.6 542.5 203.9Q546.1 205.3 548.5 207.2Q550.9 209 551.9 210.7V204.1H573.8V280.8ZM542 239.4Q544.9 239.4 547.1 238.1Q549.3 236.8 550.6 234.6Q551.9 232.3 551.9 229.6Q551.9 226.9 550.6 224.6Q549.3 222.3 547.1 221Q544.9 219.7 542 219.7Q539.1 219.7 536.9 221Q534.7 222.3 533.4 224.6Q532.1 226.9 532.1 229.6Q532.1 232.3 533.4 234.6Q534.7 236.8 536.9 238.1Q539.1 239.4 542 239.4ZM598.1 226.9Q598.1 232.2 600 235.4Q601.8 238.6 606.6 238.6Q611.4 238.6 613.3 235.4Q615.1 232.2 615.1 226.9V204.1H636.7V229.1Q636.7 237.5 633.2 243.7Q629.6 249.8 622.9 253.2Q616.2 256.5 606.6 256.5Q597 256.5 590.3 253.2Q583.6 249.8 580.1 243.7Q576.5 237.5 576.5 229.1V204.1H598.1ZM659.6 234Q659.9 236 661.3 237.6Q662.7 239.1 665 239.9Q667.4 240.7 670.5 240.7Q673.6 240.7 676.3 240.3Q679 239.8 681.2 239Q683.4 238.2 684.6 237.2L692.7 250.9Q691.4 252 688.6 253.3Q685.9 254.6 681.1 255.6Q676.4 256.5 669 256.5Q660.4 256.5 653.6 253.5Q646.8 250.4 642.9 244.3Q638.9 238.2 638.9 229Q638.9 221.6 642.2 215.6Q645.6 209.6 651.9 206.1Q658.3 202.6 667.2 202.6Q675.9 202.6 682.1 205.6Q688.5 208.6 691.9 214.7Q695.3 220.8 695.3 230.1Q695.3 230.6 695.3 232.1Q695.2 233.5 695.1 234ZM674.7 224.1Q674.6 222 673.8 220.4Q672.9 218.8 671.4 217.9Q669.9 216.9 667.6 216.9Q665.4 216.9 663.7 217.8Q662.1 218.7 661.1 220.3Q660.2 221.8 660.1 224.1ZM736.2 202.6Q741.7 202.6 746.9 204.8Q752.1 207 755.5 211.7Q758.8 216.5 758.8 224.2V255H736.9V227.7Q736.9 223.1 734.6 220.6Q732.4 218 728.7 218Q726.2 218 724.1 219.3Q722 220.5 720.8 222.7Q719.5 225 719.5 228V255H697.6V204.1H719.5V211Q720.3 209 722.6 207Q725 205.1 728.6 203.9Q732.1 202.6 736.2 202.6ZM792 239.4Q795 239.4 797 238.3Q799.1 237.3 799.9 236.5L809.8 251.2Q808.7 252.1 806.2 253.4Q803.8 254.7 800.1 255.6Q796.5 256.5 791.9 256.5Q782.4 256.5 775.5 253.1Q768.7 249.7 765 243.6Q761.3 237.5 761.3 229.5Q761.3 221.4 765 215.4Q768.7 209.4 775.5 206Q782.4 202.6 791.9 202.6Q796.4 202.6 800.1 203.5Q803.7 204.4 806.3 205.6Q808.9 206.8 810 207.8L799.8 222.6Q799.4 222.2 798.4 221.5Q797.4 220.8 795.8 220.2Q794.2 219.7 792 219.7Q789.3 219.7 787.1 221Q784.9 222.4 783.6 224.6Q782.3 226.8 782.3 229.5Q782.3 232.2 783.6 234.5Q784.9 236.7 787.1 238.1Q789.3 239.4 792 239.4ZM829 234Q829.2 236 830.6 237.6Q832 239.1 834.3 239.9Q836.7 240.7 839.8 240.7Q842.9 240.7 845.6 240.3Q848.4 239.8 850.5 239Q852.7 238.2 853.9 237.2L862 250.9Q860.7 252 857.9 253.3Q855.2 254.6 850.4 255.6Q845.7 256.5 838.3 256.5Q829.8 256.5 823 253.5Q816.1 250.4 812.2 244.3Q808.2 238.2 808.2 229Q808.2 221.6 811.6 215.6Q814.9 209.6 821.2 206.1Q827.6 202.6 836.5 202.6Q845.2 202.6 851.5 205.6Q857.8 208.6 861.2 214.7Q864.6 220.8 864.6 230.1Q864.6 230.6 864.6 232.1Q864.6 233.5 864.4 234ZM844 224.1Q843.9 222 843.1 220.4Q842.2 218.8 840.7 217.9Q839.2 216.9 836.9 216.9Q834.7 216.9 833.1 217.8Q831.4 218.7 830.5 220.3Q829.5 221.8 829.4 224.1ZM887.7 255H865.8V204.1H887.7V211.6H887.4Q888 210.2 889.9 208.1Q891.9 206 895.3 204.3Q898.7 202.6 903.9 202.6Q907.4 202.6 910.4 203.7Q913.5 204.8 915 205.9L906.5 223.7Q905.7 222.5 903.5 221.3Q901.3 220.1 898 220.1Q894.3 220.1 892 221.8Q889.8 223.4 888.7 225.8Q887.7 228.2 887.7 230.4Z"
+        />
+      </svg>
+      <p><i></i></p>
+    </div>
+    <main>
+      <section class="rig">
+        <header>
+          <h1>Chess Sequencer</h1>
+          <select id="game" aria-label="Game"></select>
+          <div id="corner">
+            <a data-link="chrome" target="_blank" rel="noopener" hidden>Chrome extension</a>
+            <a
+              data-link="github"
+              target="_blank"
+              rel="noopener"
+              aria-label="Source code on GitHub"
+              title="Source code on GitHub"
+              hidden
+              ><svg viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+                /></svg
+            ></a>
+            <button id="cog" aria-haspopup="dialog" aria-label="Settings" title="Settings">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill-rule="evenodd"
+                  d="M9.9 4.1L10.3 1.5L13.7 1.5L14.1 4.1L16.1 4.9L18.2 3.4L20.6 5.8L19.1 7.9L19.9 9.9L22.5 10.3L22.5 13.7L19.9 14.1L19.1 16.1L20.6 18.2L18.2 20.6L16.1 19.1L14.1 19.9L13.7 22.5L10.3 22.5L9.9 19.9L7.9 19.1L5.8 20.6L3.4 18.2L4.9 16.1L4.1 14.1L1.5 13.7L1.5 10.3L4.1 9.9L4.9 7.9L3.4 5.8L5.8 3.4L7.9 4.9zM12 8.4a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2z"
+                />
+              </svg>
+            </button>
+          </div>
+        </header>
+        <div class="play">
+          <p class="who" id="far"><i></i><b></b><small></small><em></em><s></s></p>
+          <div class="frame">
+            <div id="board" role="img" aria-label="Chessboard"></div>
+            <div id="promo" hidden></div>
+            <div id="result" role="status" hidden>
+              <button id="rshut" aria-label="Close">×</button>
+              <img id="rking" alt="" />
+              <h2 id="rwho"></h2>
+              <p id="rhow"></p>
+              <div>
+                <button id="ragain">Listen again</button><button id="rsave">Save track</button
+                ><button id="rnext"></button>
+              </div>
+            </div>
+          </div>
+          <p class="who" id="near"><i></i><b></b><small></small><em></em><s></s></p>
+          <div id="evb"><i></i></div>
+          <button
+            id="evsw"
+            role="switch"
+            aria-label="Evaluation"
+            title="Evaluation beside the board: on or off"
+          >
+            <b aria-hidden="true">Eval</b>
+          </button>
+          <button
+            id="turn"
+            role="switch"
+            aria-label="White at the bottom"
+            title="Whose side of the board: up is White, down is Black"
+          >
+            <b aria-hidden="true">Side</b>
+          </button>
+        </div>
+        <div class="desk">
+          <div class="box">
+            <div class="theme">
+              <label for="gen">Genre</label>
+              <select id="gen"></select>
+              <div id="keys" role="group" aria-label="Genre"></div>
+            </div>
+            <div id="beat" role="group" aria-label="Beat"></div>
+            <div id="knob" title="Volume">
+              <input type="range" id="knobv" min="0" max="100" aria-label="Volume" />
+              <b aria-hidden="true">Volume</b>
+            </div>
+            <!-- the add-on: its power switch and the keys of its pictures -->
+            <button id="power" role="switch" aria-label="Visualizer" title="Visualizer: on or off"></button>
+            <div id="modes" role="group" aria-label="Picture of the visualizer"></div>
+            <div class="view">
+              <!-- the screen of the device begins here: what to listen to -->
+              <div id="top"><button id="home"></button><b id="title"></b><small id="meta"></small></div>
+              <div id="menu" role="group" aria-label="Menu" hidden></div>
+              <input type="file" id="disk" accept=".pgn,.txt" hidden />
+              <div id="code" tabindex="0" role="region" aria-label="Strudel code of this bar" hidden></div>
+              <canvas id="stage" role="img" aria-label="The music of the game in motion"></canvas>
+            </div>
+            <canvas id="roll" role="img" aria-label="Evaluation graph of the game, click to seek"></canvas>
+            <div class="deck">
+              <p id="snd" role="alert" hidden></p>
+              <button id="play" title="Play">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5v15l12.5-7.5z" /></svg
+                ><span>Play</span></button
+              ><button id="hold" title="Pause">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M4 3h4.5v14H4zM11.5 3H16v14h-4.5z" /></svg
+                ><span>Pause</span>
+              </button>
+              <div id="now" role="status"><b></b><span></span></div>
+              <p id="dial" aria-hidden="true"></p>
+              <button id="swap" hidden></button>
+              <div id="live"><button id="undo">Take back</button><button id="fin">Finish</button></div>
+              <p id="who"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <dialog id="set" aria-label="Settings">
+        <div class="top">
+          <h2>Settings</h2>
+          <button id="shut">Close</button>
+        </div>
+        <section>
+          <h3>Point of view</h3>
+          <div class="gen" id="pov">
+            <button data-v="w">Play as White</button><button data-v="b">Play as Black</button
+            ><button data-v="a" id="whole">Whole game</button>
+          </div>
+          <label class="lv"
+            >Opponent<select id="lvl">
+              <option value="0">Beginner</option>
+              <option value="1">Amateur</option>
+              <option value="2">Club player</option>
+              <option value="3">Strong</option>
+            </select></label
+          >
+        </section>
+        <section>
+          <div class="brd">
+            <p>Board: <b id="brdn"></b></p>
+            <div id="brd" role="group" aria-label="Board style"></div>
+            <p class="gap">Pieces: <b id="pcsn"></b> <small id="pcsby"></small></p>
+            <div id="pcs" role="group" aria-label="Piece set"></div>
+            <label class="chk"><input type="checkbox" id="bar" />Evaluation beside the board</label>
+          </div>
+        </section>
+        <section class="snd">
+          <h3>Sound</h3>
+          <p id="tht"></p>
+          <div class="row">
+            <label>Tempo <output id="bpmo"></output><input type="range" id="bpm" min="60" max="180" /></label
+            ><label>Volume<input type="range" id="vol" min="0" max="100" value="80" /></label>
+          </div>
+          <div class="row" id="beatset"></div>
+          <label class="rx"
+            >Reaction to single moves<input type="range" id="react" min="0" max="100"
+          /></label>
+          <div class="row rx">
+            <label
+              >Half-move<select id="len">
+                <option value="4">1/4 bar</option>
+                <option value="8">1/2 bar</option>
+                <option value="16">Whole bar</option>
+              </select></label
+            ><label class="chk"><input type="checkbox" id="clk" /><span id="clkt"></span></label>
+          </div>
+          <p id="lib" hidden>
+            Sound: <a href="https://strudel.cc" target="_blank" rel="noopener">Strudel 1.4.0</a>, © the
+            Strudel authors, <a href="./licenses/strudel-AGPL-3.0.txt">AGPL-3.0</a>,
+            <a href="https://codeberg.org/uzu/strudel" target="_blank" rel="noopener">source code</a>, no
+            warranty.
+          </p>
+        </section>
+        <!-- not in use: kept for the code that draws it -->
+        <details id="lanes" hidden>
+          <summary>Tracks and sections</summary>
+          <div>
+            <div class="step">
+              <div id="ev"><b id="evn"></b><span id="evt"></span></div>
+              <button id="first" aria-label="To the start">⏮︎</button
+              ><button id="prev" aria-label="Previous move">◀︎</button
+              ><button id="next" aria-label="Next move">▶︎</button>
+            </div>
+            <div id="pform"></div>
+            <div id="port" hidden>
+              <div id="pface"></div>
+
+              <p id="psay" role="status"></p>
+              <div id="prow"></div>
+            </div>
+            <div id="mood"></div>
+            <p id="key"></p>
+            <div id="seq"></div>
+          </div>
+        </details>
+        <details id="info">
+          <summary>About</summary>
+          <section id="who2" hidden>
+            <h2>What this portrait is made of</h2>
+            <dl id="pabout"></dl>
+          </section>
+          <section>
+            <p>
+              Chess Sequencer turns a game of chess into music. Play against the computer, open a legendary
+              game, follow somebody else’s game on Lichess or load a PGN file. The music is written from the
+              moves, and a finished track can be saved as an MP3.
+            </p>
+            <h2>How a game becomes a track</h2>
+            <dl>
+              <div data-hides>
+                <dt>Portrait: three layers</dt>
+                <dd>
+                  Time and place set the shared language: form, harmony, background. The players give the
+                  voices: instrument, motif, manner. The position decides who sounds more confident.
+                </dd>
+              </div>
+              <div data-hides>
+                <dt>Portrait: a move changes the motif</dt>
+                <dd>
+                  Each player has one motif for the whole game. A move forward raises it, a retreat lowers it,
+                  a capture starts from the top note, the queen adds an ornament.
+                </dd>
+              </div>
+              <div data-hides>
+                <dt>Portrait: point of view</dt>
+                <dd>
+                  From one player's side it is a monologue: that voice sings without a break and the opponent
+                  interjects. The whole game is a dialogue: whoever is to move speaks, each in their own mode.
+                  The side that stands worse gets minor and scraps of its motif.
+                </dd>
+              </div>
+              <div>
+                <dt>One move, one bar</dt>
+                <dd>
+                  In a finished game every move takes one bar. White and Black each have a voice of their own,
+                  and every move changes a little of it, so the music keeps moving and stays recognisable.
+                </dd>
+              </div>
+              <div>
+                <dt>White</dt>
+                <dd>
+                  A running figure: a metallic sequence in Techno, bells in Drum &amp; Bass and Ambient, an
+                  arpeggio in Synthwave, an acid line in Club, a piano in Classical. Each move changes one
+                  note of it.
+                </dd>
+              </div>
+              <div>
+                <dt>Black</dt>
+                <dd>
+                  Chords in Techno, Drum &amp; Bass, Ambient and Club: a move shifts them higher or lower. In
+                  Synthwave and Classical a slow melody, brass or cello: a move changes one note of it.
+                </dd>
+              </div>
+              <div>
+                <dt>Classical</dt>
+                <dd>
+                  Recorded instruments instead of synthesizers. Every move is also a short phrase by the
+                  instrument of its piece: pawn piano, knight flute, bishop cello, rook horn, queen and king
+                  violin.
+                </dd>
+              </div>
+              <div>
+                <dt>Break and drop</dt>
+                <dd>
+                  The most eventful moments, such as a taken queen, a promotion, a series of exchanges or
+                  mate, become a drop: the beat leaves, the sound opens up, and everything comes back at once.
+                  In Ambient and Classical it comes back softly.
+                </dd>
+              </div>
+              <div>
+                <dt>Live game</dt>
+                <dd>
+                  The beat keeps going while you think, and your move comes in on the next beat. A long think
+                  can become a break, and the move that ends it the drop. Afterwards the game is in “Your
+                  games”, and its track plays without the pauses.
+                </dd>
+              </div>
+              <div>
+                <dt>Whose side</dt>
+                <dd>
+                  A finished game can be heard from either side: the voice of that side is louder. “Whole
+                  game” in the settings keeps them equal.
+                </dd>
+              </div>
+              <div>
+                <dt>No judgement</dt>
+                <dd>
+                  The music does not know who stands better or whether a move was good. It follows only what
+                  happens on the board and, in a live game, how long you think. The evaluation is only on the
+                  screen.
+                </dd>
+              </div>
+              <div>
+                <dt>Tempo</dt>
+                <dd>One steady tempo from the first move to the last. The Tempo knob changes it.</dd>
+              </div>
+            </dl>
+            <h2>What the site keeps</h2>
+            <p>
+              No account, no cookies, no statistics. Your settings and “Your games” (played, watched and
+              loaded) stay in this browser; clearing the data of the site removes them. “Watch a game” asks
+              Lichess straight from your browser, so Lichess sees your IP address. Everything else comes from
+              this site, and its host sees the usual technical data of a visit.
+            </p>
+            <h2>Licences</h2>
+            <ul class="cr">
+              <li>
+                Chess Sequencer: free software under <a href="./LICENSE">AGPL-3.0</a>, without warranty.
+              </li>
+              <li>
+                Music: Strudel 1.4.0, © the Strudel authors,
+                <a href="./licenses/strudel-AGPL-3.0.txt">AGPL-3.0</a>,
+                <a href="https://codeberg.org/uzu/strudel" target="_blank" rel="noopener">source code</a>.
+              </li>
+              <li>
+                Evaluation and the computer’s moves: Stockfish 10, a chess engine that runs in your browser,
+                <a href="./licenses/stockfish-GPL-3.0.txt">GPL-3.0</a>,
+                <a href="https://github.com/lichess-org/stockfish.js" target="_blank" rel="noopener"
+                  >source code</a
+                >.
+              </li>
+              <li>
+                Rules of chess: chess.js, <a href="./licenses/chess.js-BSD-2-Clause.txt">BSD-2-Clause</a>.
+              </li>
+              <li>
+                MP3: lamejs, <a href="./licenses/lamejs-LGPL-3.0.txt">LGPL-3.0</a>,
+                <a href="https://github.com/zhuker/lamejs" target="_blank" rel="noopener">source code</a>.
+              </li>
+              <li>Pieces: <a href="./pieces/README.md">authors and licences of the sets</a>.</li>
+              <li>
+                Instruments in Classical:
+                <a href="https://github.com/nbrosowsky/tonejs-instruments" target="_blank" rel="noopener"
+                  >tonejs-instruments</a
+                >
+                by Nicholaus P. Brosowsky,
+                <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener"
+                  >CC BY 3.0</a
+                >, trimmed and compressed. The cello:
+                <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener"
+                  >VSCO 2 Community Edition</a
+                >
+                by Versilian Studios (Sam Gossner, Simon Dalzell), CC0.
+              </li>
+              <li>
+                Fonts: Golos Text, Handjet, JetBrains Mono, Unbounded,
+                <a href="./licenses/fonts-OFL-1.1.txt">OFL 1.1</a>.
+              </li>
+              <li>The pictures of the devices were made with GPT Image.</li>
+            </ul>
+            <p>Not affiliated with Lichess or with the players named here.</p>
+          </section>
+        </details>
+      </dialog>
+    </main>
+    <script src="./src/loading.js"></script>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
