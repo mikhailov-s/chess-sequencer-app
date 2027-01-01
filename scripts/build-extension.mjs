@@ -1,7 +1,9 @@
 /* Puts the Lichess extension together in dist/lichess-extension: its own files plus the music from src/.
    Chrome lets an extension run only code that lies inside it, so Strudel is copied in, and the audio
    worklet that Strudel carries as a data: URL becomes a file next to it */
+import { execFileSync } from 'node:child_process';
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url),
   dist = new URL('dist/lichess-extension/', root),
@@ -17,8 +19,6 @@ for (const f of [
   'vendor/strudel/',
   'licenses/chess.js-BSD-2-Clause.txt',
   'licenses/strudel-AGPL-3.0.txt',
-  'icon-192.png',
-  'icon-512.png',
   'licenses/fonts-OFL-1.1.txt',
   'orch/',
 ])
@@ -40,21 +40,44 @@ const { KITS } = await import('../src/genres.js'),
   knobs = Object.fromEntries(Object.entries(KITS).map(([g, k]) => [g, k.knobs]));
 await writeFile(
   new URL('art.js', dist),
-  `globalThis.ART = ${JSON.stringify(art)};\nglobalThis.KNOBS = ${JSON.stringify(knobs)};\n`,
+  `/* Made by scripts/build-extension.mjs: the pictures (WebP) and the font (WOFF2) of the panel, and the places of the
+   knobs in each genre. There is no code in the data: URLs */
+globalThis.ART = ${JSON.stringify(art)};\nglobalThis.KNOBS = ${JSON.stringify(knobs)};\n`,
 );
 await rm(new URL('art/', dist), { recursive: true });
 
 const lib = new URL('vendor/strudel/index.mjs', dist);
-const writes = [];
-let n = 0;
-const code = (await readFile(lib, 'utf8')).replace(
-  /"data:text\/javascript;base64,([A-Za-z0-9+/=]+)"/g,
-  (_, b64) => {
-    const name = `worklet-${++n}.js`;
-    writes.push(writeFile(new URL(name, lib), Buffer.from(b64, 'base64')));
-    return `new URL("${name}", import.meta.url).href`;
-  },
+/* The Chrome Web Store forbids running code from text. Strudel can do it (its live editor and its "bytebeat"), we
+   never ask for it, so these places only throw here */
+const swap = (text, from, to) => {
+  if (text.split(from).length !== 2) throw Error(`Expected this once inside Strudel: ${from}`);
+  return text.replace(from, () => to);
+};
+let worklet,
+  code = (await readFile(lib, 'utf8')).replace(
+    /"data:text\/javascript;base64,([A-Za-z0-9+/=]+)"/g,
+    (_, b64) => {
+      if (worklet) throw Error('Expected one worklet inside Strudel');
+      worklet = Buffer.from(b64, 'base64').toString();
+      return 'new URL("worklet.js", import.meta.url).href';
+    },
+  );
+if (!worklet) throw Error('No worklet inside Strudel');
+const OFF = 'throw Error("Left out of the extension")';
+code = swap(code, 'return Function(s)();', `${OFF};`);
+code = swap(code, 'i = `data:text/javascript;base64,${btoa(r)}`;\n', `i = "";\n  ${OFF};\n`);
+worklet = swap(worklet, 'return new Function(...ut,"t",`return 0,\n${r||0};`).bind(globalThis,..._t)', OFF);
+await writeFile(new URL('worklet.js', lib), worklet);
+await writeFile(
+  lib,
+  `/* @strudel/web 1.4.0, AGPL-3.0, https://codeberg.org/uzu/strudel
+   Changed for this extension by scripts/build-extension.mjs: the audio worklet is a file beside this one, and the
+   places that run code from text are switched off */\n${code}`,
 );
-if (n !== 1) throw Error(`Expected one worklet inside Strudel, found ${n}`);
-await Promise.all([...writes, writeFile(lib, code)]);
-console.log('Ready: dist/lichess-extension');
+
+/* the store wants manifest.json at the root of the archive */
+const { version } = JSON.parse(await readFile(new URL('manifest.json', dist), 'utf8')),
+  zip = fileURLToPath(new URL(`dist/chess-sequencer-for-lichess-${version}.zip`, root));
+await rm(zip, { force: true });
+execFileSync('zip', ['-qrX', zip, '.'], { cwd: fileURLToPath(dist) });
+console.log(`Ready: dist/lichess-extension and ${zip}`);
