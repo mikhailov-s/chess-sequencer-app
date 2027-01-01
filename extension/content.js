@@ -25,7 +25,10 @@
       error: 'The sound did not start. Press Pause, then Play.',
       hidden: 'Turn on the move list in Lichess settings.',
       stale: 'The extension was updated. Reload this page.',
-    };
+    },
+    /* until Play is pressed for the first time: what the extension does with the page */
+    HELLO =
+      'Press Play to turn this game into music. For that Chess Sequencer reads the moves on this page. Nothing leaves your browser.';
 
   /* ---------- the game ---------- */
   let app, list, color, sent;
@@ -65,7 +68,7 @@
   /* a new genre turns the knobs to its own places */
   const own = (genre) => ({ genre, bpm: BPM[genre], ...KNOBS[genre] }),
     sound = () => Object.fromEntries(['genre', ...Object.keys(DIALS)].map((k) => [k, set[k]])),
-    set = { on: false, vol: 60, small: false, at: null, ...own('Club') };
+    set = { on: false, vol: 60, small: false, seen: false, at: null, ...own('Club') };
   let port = null,
     joining = false,
     taken = false;
@@ -111,7 +114,8 @@
     }
   }
   function play() {
-    set.on = true;
+    set.on = set.seen = true;
+    tip();
     taken = false;
     send();
     save();
@@ -203,7 +207,7 @@
   /* ---------- what it says ----------
      the name of the key under the pointer, or what went wrong */
   let trouble = '';
-  const tip = (t) => ($('tip').textContent = t || trouble);
+  const tip = (t) => ($('tip').textContent = t || trouble || (set.seen ? '' : HELLO));
   function say(state) {
     $('unit').classList.toggle('busy', state === 'loading');
     if (trouble === (SAY[state] || '')) return;
@@ -382,7 +386,9 @@
     Object.assign(set, own(genre), old, { genre });
     if (!look()) return;
     document.body.append(host);
+    set.seen ||= set.on;
     say('off');
+    tip();
     draw();
     send();
   });

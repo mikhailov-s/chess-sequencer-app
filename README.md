@@ -157,13 +157,15 @@ Portrait does not use Strudel, so it has no code panel.
 npm run extension
 ```
 
-puts it together in `dist/lichess-extension`: its own files plus `src/strudel.js`, `src/genres.js`, the recordings of `orch/` and Strudel. In `chrome://extensions` turn on Developer mode, press "Load unpacked" and pick that folder.
+puts it together in `dist/lichess-extension` and packs it into `dist/chess-sequencer-for-lichess-<version>.zip`, ready for the Chrome Web Store (`manifest.json` at the root): its own files plus `src/strudel.js`, `src/genres.js`, the recordings of `orch/` and Strudel. In `chrome://extensions` turn on Developer mode, press "Load unpacked" and pick that folder.
 
 - `content.js` reads the move list on the page and draws the panel. Lichess changes the names of its tags, so the list is found by its content: a number, then a move.
 - The device is one picture with live HTML over it. `python scripts/extension-art.py` makes `extension/art/` with the functions of `scripts/device/` and parts of `device/desk-case.webp`: run it again when the devices of the site get a new look. The build puts pictures and fonts into `art.js`, because a page of Lichess may not load files of the extension.
 - It can be dragged by its case, and its place is remembered. Until then it takes the first corner where it covers neither the board nor the clocks. The dash on the case folds it into a small tile.
 - `player.js` runs in a hidden page of the extension and plays the music; it survives the move to the next game.
 - `moves.js` turns the notation into what the music needs.
+- The store forbids code from elsewhere and code made from text. The build switches off the places in Strudel that run text (its live editor and bytebeat, never used here), and `content_security_policy` in `manifest.json` lets the player load only files of the extension, so nothing can be sent or fetched.
+- Until Play is pressed for the first time, a line over the device says what the extension reads. `extension-privacy.html` is its privacy policy, a page of the site: the store asks for its address. Change both, and the answers in the store, before the extension keeps or sends anything new.
 
 Lichess forbids outside help during a game, so, besides the music that knows no evaluation in any genre, Stockfish and the ideas of `net.js` are not in the package. Only moves, captures, checks and thinking time are heard. Keep it so for any game in progress. Whether Lichess accepts such an extension in rated games has not been asked yet.
 
