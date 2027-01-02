@@ -83,6 +83,8 @@ const STEP = 0.13,
 let hour = 0;
 function grid(c, w, h, st) {
   const dt = tick(st.t),
+    /* black on the device, where the picture is light on the glass: it has no edge on the dark field */
+    ground = K.unit ? '#000' : K.well,
     f = st.still ? null : st.hear;
   let left = 0;
   hour += dt;
@@ -112,7 +114,7 @@ function grid(c, w, h, st) {
     }
   }
   c.globalAlpha = 1;
-  c.fillStyle = K.well;
+  c.fillStyle = ground;
   c.fillRect(0, 0, w, h);
   const tw = Math.min(w / 8.8, h / 5.8),
     th = tw * 0.5,
@@ -122,7 +124,7 @@ function grid(c, w, h, st) {
     Y = (x, y) => h * 0.935 - th * 8 + ((x + y) * th) / 2,
     face = (pts, color, a) => {
       c.globalAlpha = 1;
-      c.fillStyle = K.well;
+      c.fillStyle = ground;
       c.beginPath();
       for (const [x, y] of pts) c.lineTo(x, y);
       c.closePath();

@@ -743,7 +743,7 @@ html.unit body {
 .unit .rig #stage {
   /* the picture is light on the glass: the shadow of the frame stays on it */
   mix-blend-mode: screen;
-  border-radius: calc(var(--round) * var(--p));
+  border-radius: 0;
   transition:
     scale 0.22s cubic-bezier(0.6, 0, 0.8, 0.4),
     opacity 0.1s 0.16s;
@@ -973,10 +973,11 @@ html.unit body {
     --h: 137.5;
   }
   .unit :is(#stage, #glow) {
-    --x: 808.4;
-    --y: 584.1;
-    --w: 548.3;
-    --h: 299.4;
+    /* the glass is 548.3 x 299.4 at 808.4, 584.1: a dark field of 19 around the picture, as around the board */
+    --x: 827.4;
+    --y: 603.1;
+    --w: 510.3;
+    --h: 261.4;
   }
   .unit #modes button {
     --x: 1407.3;
@@ -1217,10 +1218,11 @@ html.unit body {
     --h: 155.3;
   }
   .unit :is(#stage, #glow) {
-    --x: 26.1;
-    --y: 1390.5;
-    --w: 331.4;
-    --h: 209.2;
+    /* the glass is 331.4 x 209.2 at 26.1, 1390.5 */
+    --x: 35.7;
+    --y: 1400.1;
+    --w: 312.2;
+    --h: 190;
   }
   .unit #modes button {
     --x: calc(106.8 + 56.87 * var(--i));

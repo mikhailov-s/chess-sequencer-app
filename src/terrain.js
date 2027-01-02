@@ -49,8 +49,8 @@ void main() {
   vec3 col = tint * rim * (.34 + .5 * high + .1 * mid + .3 * (rise(a.x, age) + rise(a.x, past))) * (.55 + .45 * sun) * 1.25;
   /* out softly where the land turns away: a hill ends without crumbs of lines */
   col *= smoothstep(.03, .2, dot(n, -ray));
-  vec3 dark = vec3(.031, .035, .039);
-  col = dark + col * smoothstep(4.35, 3.7, out1) * smoothstep(21., 12., t);
+  /* the ground is pure black: #stage is light on the glass, so the picture has no edge on a dark field */
+  col *= smoothstep(4.35, 3.7, out1) * smoothstep(21., 12., t);
   o = vec4(col, 1);
 }`;
 const N = 104,
