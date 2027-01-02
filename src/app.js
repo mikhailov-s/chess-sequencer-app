@@ -2335,9 +2335,11 @@ async function enter(sans = '', w = null) {
   save();
   if (ended) finale(600);
   if (w) return attend(G);
+  const g = G;
   if (!engine()) return;
   await busy;
-  const g = G;
+  /* another game was opened meanwhile */
+  if (g !== G) return;
   if (g.ply.length) turn(ply.length);
   else g.turn = S.pov === 'w';
   sync();
@@ -3565,19 +3567,28 @@ function start(d) {
   S.known = GAMES.length;
   beat(S, S.gen);
   const g = S.game,
-    n = S.ply,
     o = S.own,
-    pov = S.pov,
-    /* a game on Lichess has moved on since then */
-    w = S.on && S.watch,
-    lv = S.on && !w ? S.live : null;
+    /* a game that was going on is dropped; one that is over, only not in the list yet, goes there */
+    live = S.on && !S.watch && S.live,
+    pov = S.pov;
+  if (S.on) Object.assign(S, { on: 0, live: '', watch: '', pov: 'w', flip: false });
   S.game = 0;
   options();
-  if (!(o && g >= GAMES.length && load(o, n))) pick(g < GAMES.length ? g : 0, n);
-  else if (g > GAMES.length && own[g - GAMES.length]) pick(g, n);
-  if (lv != null) enter(lv);
-  if (w) watch(`lichess.org/${w}${pov === 'b' ? '/black' : ''}`, () => {}, true);
+  /* the page always opens with the menu and a game that has not begun */
+  if (o) load(o, 0);
+  pick(g < GAMES.length || own[g - GAMES.length] ? g : 0);
+  if (live) {
+    const c = new Chess();
+    for (const s of live.split(' ')) c.move(s);
+    if (c.isGameOver()) {
+      S.pov = pov;
+      enter(live);
+      leave();
+      pick(S.game);
+    }
+  }
   sync();
+  save();
   menu('main');
   frame();
 }
@@ -3590,7 +3601,8 @@ function link() {
   const h = '#' + SLUG[S.game] + '-' + (S.whole ? 'all' : S.pov);
   if (location.hash !== h) history.replaceState(null, '', h);
 }
-async function route() {
+/* first: the page has just been opened, so the menu stays in view and the game of the link waits on the board */
+async function route(first) {
   const m = /^#([a-z]+)(?:-(w|b|all))?$/.exec(location.hash),
     g = m ? SLUG.indexOf(m[1]) : -1;
   if (g < 0 || S.on) return;
@@ -3610,7 +3622,7 @@ async function route() {
   pick(g);
   sync();
   save();
-  menu('');
+  menu(first ? 'main' : '');
 }
 const asked = location.hash;
 /* the genre to open with may need the library before the first layout */
@@ -3630,11 +3642,11 @@ const asked = location.hash;
 start();
 if (asked) {
   history.replaceState(null, '', asked);
-  await route();
+  await route(true);
 }
 /* the scene is drawn: src/loading.js may show it */
 dispatchEvent(new Event('scene'));
-addEventListener('hashchange', route);
+addEventListener('hashchange', () => route());
 /* offline render of the whole track, used to check levels */
 window.renderTrack = async (sec, from = 0, tell) => {
   if (CL() || PT()) {
