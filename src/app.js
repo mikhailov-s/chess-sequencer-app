@@ -2025,10 +2025,26 @@ function bands() {
   B.ear.getByteFrequencyData(spectrum);
   return spectrum;
 }
+/* the light of the add-on's screen on its case, device.css: a tiny copy of the picture that follows it softly,
+   so that a flash on the screen is only a slow swell around it. fresh: the picture has changed;
+   without that it only settles, for a second, and then rests */
+let lamp = 0,
+  rest = 0;
+function shine(fresh) {
+  const t = performance.now() / 1000;
+  if (fresh) rest = t + 1.2;
+  if (t > rest || !DEV() || !S.vis || document.fullscreenElement) return;
+  const el = $('glow'),
+    c = el.getContext('2d');
+  c.globalAlpha = 1 - Math.exp(-Math.min(0.1, t - lamp) * 5);
+  c.imageSmoothingQuality = 'high';
+  c.drawImage($('stage'), 0, 0, el.width, el.height);
+  lamp = t;
+}
 function paint() {
   if (!G) return;
   const moved = seek();
-  if (!moved && !dirty) return;
+  if (!moved && !dirty) return shine();
   const st = {
     pos,
     t: performance.now() / 1000,
@@ -2050,6 +2066,7 @@ function paint() {
     a = (document.fullscreenElement || (DEV() ? S.vis : $('code').hidden)) && fit($('stage'));
   /* a view that still moves by itself asks for one more frame */
   const more = a && v[2](...a, st, COL) === true;
+  if (a) shine(true);
   if (!$('code').hidden)
     for (const { el, x, color, notes } of inl) {
       const k = fit(el);

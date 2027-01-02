@@ -53,6 +53,7 @@ html.unit body {
     .frame,
     #evb,
     #code,
+    #glow,
     #stage,
     #roll,
     #play,
@@ -157,6 +158,50 @@ html.unit body {
 .unit #evb::after {
   background: #ff8a3c;
   clip-path: inset(var(--cut) 0 calc(100% - var(--cut) - 100% / 32));
+}
+/* the light of the bright screens on the case around them: a soft copy of what is on the screen, without the
+   screen itself. The board's is two colours of squares, the add-on's is live (shine() in src/app.js), so a dark
+   picture gives no light. It lies on the picture of the case and under everything else. color-dodge: the paint
+   keeps its colour and gets brighter, as under a lamp. --far: how far the light goes */
+.unit .frame::after,
+.unit #glow {
+  z-index: -1;
+  pointer-events: none;
+  filter: saturate(0.6) blur(calc(var(--far) * 0.5 * var(--p)));
+  mix-blend-mode: color-dodge;
+  opacity: var(--shine);
+}
+.unit .frame::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--pt) * var(--p)) calc(var(--pr) * var(--p)) calc(var(--pb) * var(--p))
+    calc(var(--pl) * var(--p));
+  background: repeating-conic-gradient(var(--d) 0 25%, var(--l) 0 50%) 0 0/25% 25%;
+}
+.unit #glow {
+  display: block;
+  /* a hole where the screen is: #stage is mixed with what lies under it */
+  clip-path: polygon(
+    evenodd,
+    -50% -50%,
+    150% -50%,
+    150% 150%,
+    -50% 150%,
+    -50% -50%,
+    1% 1%,
+    99% 1%,
+    99% 99%,
+    1% 99%,
+    1% 1%
+  );
+  transition: opacity 0.25s;
+}
+.unit .dark #glow {
+  opacity: 0;
+}
+/* full screen (the key F) is the picture alone, without the console's screen */
+.unit .view:fullscreen :is(#glow, #top, #menu, #code) {
+  display: none;
 }
 /* without it the board stands in the middle of the glass */
 .unit.unit .nobar .frame {
@@ -699,7 +744,7 @@ html.unit body {
 .unit .rig #stage {
   /* the picture is light on the glass: the shadow of the frame stays on it */
   mix-blend-mode: screen;
-  border-radius: calc(var(--round) * var(--p));
+  border-radius: 0;
   transition:
     scale 0.22s cubic-bezier(0.6, 0, 0.8, 0.4),
     opacity 0.1s 0.16s;
@@ -822,6 +867,8 @@ html.unit body {
     --off: url(./device/desk-off.webp);
     --evsw: url(./device/desk-eval.webp);
     --side: url(./device/desk-side.webp);
+    --far: 84;
+    --shine: 0.72;
     --round: 5;
     --pt: 19.2;
     --pr: 47.7;
@@ -926,11 +973,12 @@ html.unit body {
     --w: 545.1;
     --h: 137.5;
   }
-  .unit #stage {
-    --x: 808.4;
-    --y: 584.1;
-    --w: 548.3;
-    --h: 299.4;
+  .unit :is(#stage, #glow) {
+    /* the glass is 548.3 x 299.4 at 808.4, 584.1: a dark field of 19 around the picture, as around the board */
+    --x: 827.4;
+    --y: 603.1;
+    --w: 510.3;
+    --h: 261.4;
   }
   .unit #modes button {
     --x: 1407.3;
@@ -1047,6 +1095,8 @@ html.unit body {
     --off: url(./device/phone-off.webp);
     --evsw: url(./device/phone-eval.webp);
     --side: url(./device/phone-side.webp);
+    --far: 44;
+    --shine: 0.72;
     --round: 4;
     --pt: 9.5;
     --pr: 22.5;
@@ -1168,11 +1218,12 @@ html.unit body {
     --w: 324.3;
     --h: 155.3;
   }
-  .unit #stage {
-    --x: 26.1;
-    --y: 1390.5;
-    --w: 331.4;
-    --h: 209.2;
+  .unit :is(#stage, #glow) {
+    /* the glass is 331.4 x 209.2 at 26.1, 1390.5 */
+    --x: 35.7;
+    --y: 1400.1;
+    --w: 312.2;
+    --h: 190;
   }
   .unit #modes button {
     --x: calc(106.8 + 56.87 * var(--i));
