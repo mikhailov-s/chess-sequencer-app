@@ -296,6 +296,10 @@ html.unit body {
   /* all of the first page in view */
   --rows: var(--five);
 }
+.unit #menu:has([data-act='back']) {
+  /* and with an unfinished game on top */
+  --rows: calc(var(--five) * 5 / 6);
+}
 .unit #menu[hidden],
 .unit .menu :is(#code, #live) {
   display: none;
