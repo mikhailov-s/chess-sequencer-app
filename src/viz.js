@@ -65,7 +65,7 @@ const mix = (a, b, t) => `color-mix(in oklab, ${a}, ${b} ${Math.round(t * 100)}%
 const land = (c, w, h, st) => terrain(c, w, h, st) ?? grid(c, w, h, st);
 
 /* ---------- 2. tunnel: a flight through chessboards, see tunnel.js ---------- */
-const flight = (c, w, h, st) => tunnel(c, w, h, st) ?? grid(c, w, h, st);
+const flight = (c, w, h, st) => tunnel(c, w, h, st, K.sheet) ?? grid(c, w, h, st);
 
 /* ---------- 3. grid: a chessboard of columns ----------
    Files are bands from the bass to the hats, the front rank is now, and what sounded walks to the back:
