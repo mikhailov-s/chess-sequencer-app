@@ -350,10 +350,18 @@
             </dl>
             <h2>What the site keeps</h2>
             <p>
-              No account, no cookies, no statistics. Your settings and “Your games” (played, watched and
-              loaded) stay in this browser; clearing the data of the site removes them. “Watch a game” asks
-              Lichess straight from your browser, so Lichess sees your IP address. Everything else comes from
-              this site, and its host sees the usual technical data of a visit.
+              No account and no cookies. Your settings and “Your games” (played, watched and loaded) stay in
+              this browser; clearing the data of the site removes them. “Watch a game” asks Lichess straight
+              from your browser, so Lichess sees your IP address. Everything else comes from this site, and
+              its host, Vercel, sees the usual technical data of a visit.
+            </p>
+            <p>
+              Visits are counted without names, with
+              <a href="https://vercel.com/docs/analytics/privacy-policy" target="_blank" rel="noopener"
+                >Vercel Web Analytics</a
+              >: the country, region and city, the type of device, the system and the browser, the site you
+              came from, and that a game started to play or a track was saved. Which game it was, its moves
+              and links are not sent.
             </p>
             <h2>Licences</h2>
             <ul class="cr">
@@ -407,5 +415,17 @@
     </main>
     <script src="./src/loading.js"></script>
     <script type="module" src="./src/app.js"></script>
+    <!-- anonymous statistics of visits, see "Statistics" in README.md; last, so that it never holds up the app -->
+    <script>
+      window.va = (...a) => (window.vaq = window.vaq || []).push(a);
+      /* the address goes without the game (#...) and without anything but the marks of a campaign (utm_...) */
+      window.va('beforeSend', (event) => {
+        const url = new URL(event.url);
+        url.hash = '';
+        for (const k of [...url.searchParams.keys()]) if (!k.startsWith('utm_')) url.searchParams.delete(k);
+        return { ...event, url: url.href };
+      });
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
   </body>
 </html>
