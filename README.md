@@ -16,6 +16,7 @@ Open http://localhost:3000. Double-clicking `index.html` does not work: modules 
 | File                       | What is inside                                                                                                        |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `index.html`, `styles.css` | markup and styles                                                                                                     |
+| `og.jpg`                   | the picture of a shared link (1200 × 630), named in the head of `index.html` with its full address                    |
 | `src/app.js`               | player, synths, board, live game                                                                                      |
 | `src/strudel.js`           | what all genres share: form, harmony, live play, all on Strudel                                                       |
 | `src/genres.js`            | how a bar sounds in each of the six genres                                                                            |
