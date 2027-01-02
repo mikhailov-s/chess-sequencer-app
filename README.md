@@ -56,6 +56,10 @@ Each view in `src/viz.js` is a function that draws a frame. A new one goes into 
 
 The name, the list of games and the settings stand over the board. The players' names are above and below it, our side at the bottom (`PLAYERS` in `src/games.js`, or the PGN headers). Beside it are the genre, the visualization (or the code) with the histogram, and the play button. Everything else is in the settings pop-up (`#set` in `index.html`). Live play, games from Lichess and your own PGN files are in the start menu on the console's screen. "Tracks and sections" (`#lanes`: the rows of the voices with their mute switches, the parts of the form, step buttons) is hidden, and no voice stays muted; the left and right arrow keys still step through the moves.
 
+## Statistics
+
+The site counts visits with [Vercel Web Analytics](https://vercel.com/docs/analytics) (the end of `index.html`), plus two events from `count()` in `src/app.js`: `Play`, once for every game that starts to sound, and `Save track`, when the file is ready. No cookies. An event carries only its name; the address is sent without `#game-side` and without parameters other than `utm_…`. Never put moves, names, PGN or Lichess links into an event. What is collected is told in About, "What the site keeps": change both together. The Lichess extension counts nothing. On a local server or another host the script is simply not found, and nothing is sent.
+
 ## Genres and the look
 
 A genre changes only the music (`GEN` in `src/app.js`). The look is the same for every genre and has two separate choices in the settings, both in `src/look.js`:

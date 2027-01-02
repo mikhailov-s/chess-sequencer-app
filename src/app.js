@@ -1118,6 +1118,8 @@ async function gear(gen = S.gen) {
   /* the page opened without the library, so its track is still silent */
   if (late && !G.live) layout();
 }
+/* statistics: only the name of what happened, never the game, its moves or names ("Statistics" in README.md) */
+const count = (name) => window.va?.('event', { name });
 let starting = false;
 async function play() {
   if (starting || playing) return;
@@ -1174,6 +1176,9 @@ async function begin() {
   LOG = LOG.filter((n) => n.s < step).slice(-6000);
   beatAt = null;
   playing = true;
+  /* once for a game: not after a pause, a jump or a change of genre */
+  if (!G.counted) count('Play');
+  G.counted = true;
   timer = setInterval(tick, 25);
   tick();
   label(1);
@@ -1413,6 +1418,7 @@ $('rsave').onclick = async () => {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
     say('Saved');
+    count('Save track');
   } catch (e) {
     console.error(e);
     say('Could not save');
@@ -2678,6 +2684,7 @@ function finish() {
     /* a finished game stays on its last position, with the result over it */
     pick(S.game, g.over ? g.ply.length : 0);
     G.told = g.told;
+    G.counted = g.counted;
     if (g.over) finale(0);
     sync();
     $('who').textContent = '';
