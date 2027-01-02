@@ -103,6 +103,18 @@ def board(im, src):
     im.paste('#050706', (0, 1412), sh.filter(ImageFilter.GaussianBlur(6))); im.paste(cord, (0, 1441 - 29), n.filter(ImageFilter.GaussianBlur(.7)))
     jack = Image.open(f'{HERE}/src/jack.jpg'); m = Image.new('L', jack.size, 0); ImageDraw.Draw(m).polygon([(40, 200), (118, 53), (279, 53), (357, 200), (283, 342), (117, 342)], fill=255); m = m.resize((92, 92), Image.LANCZOS)
     im.paste('#06150e', (258 - 43, 1441 - 41), m.filter(ImageFilter.GaussianBlur(5)).point(lambda v: v * 7 // 10)); im.paste(jack.resize((92, 92), Image.LANCZOS).point(lambda v: v * 15 // 16), (258 - 46, 1441 - 46), m)
+def order(a, bands):
+    """the rows of the picture in another order. bands: (from, to) in the order they come. Each one takes the light of the place where it lands, and its seams are soft.
+    Also gives the function that tells where a row is now"""
+    F = 5; rim = lambda s: np.median(s[:, 200:1000].reshape(-1, 3), 0) + 6; o, where, y = a[bands[0][0]:bands[0][1]].astype(float), [], 0
+    for i, (p, q) in enumerate(bands):
+        s = a[p:q].astype(float)
+        if i:
+            # the metal above tells the light at the top of a band that moved; it goes over into its own light at the end
+            if p != bands[i - 1][1]: k = np.clip(rim(o[-4:]) / rim(s[:4]), .8, 1.25); g = np.linspace(1, 0, q - p)[:, None, None]; s *= 1 + (k - 1) * g
+            g = (np.arange(F) + .5)[:, None, None] / F; s[:F] = a[bands[i - 1][1]:bands[i - 1][1] + F] * (1 - g) + s[:F] * g; o = np.concatenate([o, s])
+        where.append((p, q, y - p)); y += q - p
+    return o.clip(0, 255).astype('uint8'), lambda v: v + next(d for p, q, d in where if p <= v < q)
 def sockets(im):
     """the lower right corner of the console: a lower window of the move and two sockets with cables one above the other"""
     plug = im.crop((2326, 777, im.width, 873)); foot = im.crop((2292, 704, 2482, 760))
@@ -196,16 +208,20 @@ for k in (sys.argv[2:] or ('desk', 'phone')):
         MORE = [(930, 494, 1), (2040, 36, 1), (2210, 36, 0), (2435, 560, 2), (2592, 100, 1), (3165, 460, 2)]; T = 60
         for at, n, f in MORE[::-1]: a = np.concatenate([more(a[:, :880], at, n), more(a[:, 880:], 2528, n, fold=2)], 1) if at == 2592 else more(a, at, n, fold=f)
         a = a[T:, 15:1185]; u = 1 / 3; m, r = 48, 20; cw = 64
-        D = lambda y: y - T + sum(n for at, n, f in MORE if y > at); Q = lambda x, y, w, h: (round(x) - 15, D(y), w, h)
-        CABLES = [D(1111), D(1424), D(2580) + 100, D(2860)]
-        for y in CABLES: quiet(a, (1030, y - 45, 1170, y + 40))
+        # the screen of the console stands over the board, so that a phone shows the menu and the board at once; the steel plate is below them
+        E = lambda y: y - T + sum(n for at, n, f in MORE if y > at)
         # the shadows of the upper knobs that came twice with the added rows
         b = a.transpose(1, 0, 2).copy(); plain(b, 2462, 2512, 70, 1040, (2440, 70)); a = b.transpose(1, 0, 2)
+        # its frame stands over the frame of the board, 8 px to the right
+        a[2754:3571, 38:1112] = a[2754:3571, 30:1104].copy()
+        BANDS = [(0, 76), (2754, 3571), (282, 1622), (76, 282), (1622, 2754), (3571, 4922)]; a, N = order(a, BANDS); D = lambda y: N(E(y)); Q = lambda x, y, w, h: (round(x) - 15, D(y), w, h)
+        CABLES = [D(1111), D(1424), D(2580) + 100, D(2860)]
+        for y in CABLES: quiet(a, (1030, y - 45, 1170, y + 40))
         im = Image.fromarray((a * 1.1).clip(0, 255).astype('uint8'))
-        im = relight(im, [((14, 37, 1137, 1664), 62), ((14, 1690, 1139, 3848), 62), ((12, 3888, 1143, 4858), 62)], [2], [(y, 13, 1100, im.width) for y in CABLES],
-            [(0, 60, 1170, 285), (62, 1782, 866, 1990), (62, 2056, 1048, 2210), (62, 2274, 1048, 2724), (78, 3962, 230, 4112), (298, 3962, 812, 4112)] + [(850, y - 100, 1170, y + 130) for y in CABLES],
-            [((48, 1770, 880, 2003), 24), ((48, 2041, 1062, 2225), 24), ((50, 2258, 1062, 2740), 24), ((64, 3946, 245, 4128), 24), ((283, 3946, 828, 4128), 24)], 15, 1.8, 0)
-        [second(im, (168 - 15, D(2884)), 43, (-19, 18, 84), (x, 202)) for x in (954, 730)]; logo(im, 112, 171, 132, '#1f1d1a', '#d8d2c6'); (adv, asw), (pov, psw) = (thrown(im, (x, 202), 43, (-19, 18, 84), .5, (92, 54), 32) for x in (954, 730))
+        im = relight(im, [((14, 37, 1137, N(1664)), 62), ((14, N(1690), 1139, 3848), 62), ((12, 3888, 1143, 4858), 62)], [2], [(y, 13, 1100, im.width) for y in CABLES],
+            [(0, N(80), 1170, N(281)), (62, N(1782), 866, N(1990)), (62, N(2056), 1048, N(2210)), (62, N(2274), 1048, N(2724)), (78, 3962, 230, 4112), (298, 3962, 812, 4112)] + [(850, y - 100, 1170, y + 130) for y in CABLES],
+            [((48, N(1770), 880, N(2003)), 24), ((48, N(2041), 1062, N(2225)), 24), ((50, N(2258), 1062, N(2740)), 24), ((64, 3946, 245, 4128), 24), ((283, 3946, 828, 4128), 24)], 15, 1.8, 0)
+        [second(im, (168 - 15, D(2884)), 43, (-19, 18, 84), (x, N(202))) for x in (954, 730)]; logo(im, 112, N(171), 132, '#1f1d1a', '#d8d2c6'); (adv, asw), (pov, psw) = (thrown(im, (x, N(202)), 43, (-19, 18, 84), .5, (92, 54), 32) for x in (954, 730))
         keys = dict(play=Q(82, 1367, 155, 173), pause=Q(264, 1367, 157, 173))
         gen = [Q(94 + 163.6 * i, 1633, 130, 133) for i in range(6)]; mod = [Q(335.5 + 170.6 * i, 2807, 127, 131) for i in range(3)]
         rows = [[(174 + 197.5 * i - 15, D(y)) for i in range(5)] for y in (1919.5, 2116.5)]; kr = 60
