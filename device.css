@@ -53,6 +53,7 @@ html.unit body {
     .frame,
     #evb,
     #code,
+    #glow,
     #stage,
     #roll,
     #play,
@@ -157,6 +158,49 @@ html.unit body {
 .unit #evb::after {
   background: #ff8a3c;
   clip-path: inset(var(--cut) 0 calc(100% - var(--cut) - 100% / 32));
+}
+/* the light of the bright screens on the case around them: a soft copy of what is on the screen, without the
+   screen itself. The board's is two colours of squares, the add-on's is live (shine() in src/app.js), so a dark
+   picture gives no light. It lies on the picture of the case and under everything else. color-dodge: the paint
+   keeps its colour and gets brighter, as under a lamp. --far: how far the light goes */
+.unit .frame::after,
+.unit #glow {
+  z-index: -1;
+  pointer-events: none;
+  filter: saturate(0.6) blur(calc(var(--far) * 0.5 * var(--p)));
+  mix-blend-mode: color-dodge;
+  opacity: var(--shine);
+}
+.unit .frame::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--pt) * var(--p)) calc(var(--pr) * var(--p)) calc(var(--pb) * var(--p))
+    calc(var(--pl) * var(--p));
+  background: repeating-conic-gradient(var(--d) 0 25%, var(--l) 0 50%) 0 0/25% 25%;
+}
+.unit #glow {
+  display: block;
+  /* a hole where the screen is: #stage is mixed with what lies under it */
+  clip-path: polygon(
+    evenodd,
+    -50% -50%,
+    150% -50%,
+    150% 150%,
+    -50% 150%,
+    -50% -50%,
+    1% 1%,
+    99% 1%,
+    99% 99%,
+    1% 99%,
+    1% 1%
+  );
+  transition: opacity 0.25s;
+}
+.unit .dark #glow {
+  opacity: 0;
+}
+.unit .view:fullscreen #glow {
+  display: none;
 }
 /* without it the board stands in the middle of the glass */
 .unit.unit .nobar .frame {
@@ -822,6 +866,8 @@ html.unit body {
     --off: url(./device/desk-off.webp);
     --evsw: url(./device/desk-eval.webp);
     --side: url(./device/desk-side.webp);
+    --far: 84;
+    --shine: 0.72;
     --round: 5;
     --pt: 19.2;
     --pr: 47.7;
@@ -926,7 +972,7 @@ html.unit body {
     --w: 545.1;
     --h: 137.5;
   }
-  .unit #stage {
+  .unit :is(#stage, #glow) {
     --x: 808.4;
     --y: 584.1;
     --w: 548.3;
@@ -1047,6 +1093,8 @@ html.unit body {
     --off: url(./device/phone-off.webp);
     --evsw: url(./device/phone-eval.webp);
     --side: url(./device/phone-side.webp);
+    --far: 44;
+    --shine: 0.72;
     --round: 4;
     --pt: 9.5;
     --pr: 22.5;
@@ -1168,7 +1216,7 @@ html.unit body {
     --w: 324.3;
     --h: 155.3;
   }
-  .unit #stage {
+  .unit :is(#stage, #glow) {
     --x: 26.1;
     --y: 1390.5;
     --w: 331.4;

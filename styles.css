@@ -117,6 +117,10 @@ header :focus-visible {
   outline-color: var(--on);
 }
 
+/* only the device has it, see device.css */
+#glow {
+  display: none;
+}
 /* the board: a frame on the themed ground, with the evaluation beside it */
 .rig,
 .desk {
