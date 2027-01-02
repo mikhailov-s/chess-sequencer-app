@@ -1,5 +1,6 @@
 /* The second picture of the add-on: an even flight through a tunnel of chessboards (WebGL 2, see shader.js).
-   The squares have the colours of the board beside it, whichever is chosen in the settings, with no lines between them.
+   The squares have the colours of the board beside it, whichever is chosen in the settings, with no lines between them,
+   but muted: dimmer and nearer to each other, as calm as the other two pictures.
    The walls are wound in a spiral that turns all the time. Neither speed depends on the sound. What follows the music is single squares: on every hit one whole square
    lights up, in one flat colour, and goes out softly; the next one is a knight's move away. The kick is orange,
    the hats (or the voices, where there are none) are a pale orange. On a pause the flight slowly comes to a stop.
@@ -9,7 +10,7 @@ const FRAG = `#version 300 es
 precision highp float;
 /* a, b: the last two squares of the kick, c, d: of the hats. x: wall, y: column, z: row, w: how bright */
 uniform vec2 size; uniform float time, way; uniform vec4 a, b, c, d;
-/* the light and the dark squares of the board */
+/* the light and the dark squares, see muted() */
 uniform vec4 pale, deep;
 out vec4 o;
 mat2 rot(float a) { float s = sin(a), c = cos(a); return mat2(c, -s, s, c); }
@@ -26,10 +27,10 @@ vec3 wall(vec2 at) {
   /* the left wall and the top one begin with the other colour, so that the colours also take turns round the corners */
   float odd = mod(cell.y + cell.z + (side == 1. || side == 2. ? 1. : 0.), 2.);
   vec3 col = mix(deep.rgb, pale.rgb, odd);
-  col = mix(col, vec3(.97, .74, .54), max(lit(c, cell), lit(d, cell)));
-  col = mix(col, vec3(.93, .4, .12), max(lit(a, cell), lit(b, cell)));
-  /* darker in the depth, a square as a whole, so that it has one colour */
-  return mix(vec3(.031, .035, .039), col, smoothstep(.03, .5, 1.43 / max(cell.z + .5 - way, .7)));
+  col = mix(col, vec3(.74, .53, .36), max(lit(c, cell), lit(d, cell)));
+  col = mix(col, vec3(.8, .33, .1), max(lit(a, cell), lit(b, cell)));
+  /* darker in the depth, down to pure black as in the other pictures, a square as a whole, so that it has one colour */
+  return col * smoothstep(.03, .5, 1.43 / max(cell.z + .5 - way, .7));
 }
 void main() {
   /* four places in every dot, mixed as light: with no lines between the squares their edges must be smooth by themselves */
@@ -92,7 +93,23 @@ function walker(at, row, top) {
 }
 const low = walker(1, 3, 0.95),
   high = walker(9, 4, 0.9);
-const rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255).concat(1);
+const rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
+/* the board's colours for a dark screen: the light squares go half way to the dark ones, both are dimmed,
+   and both get more of their own hue, or they would look grey */
+const muted = ({ l, d }) => {
+  const D = rgb(d),
+    dim = (c, k) => {
+      const grey = (c[0] + c[1] + c[2]) / 3;
+      return [...c.map((x) => Math.max(0, grey + (x - grey) * 1.5) * k), 1];
+    };
+  return {
+    pale: dim(
+      rgb(l).map((x, i) => (x + D[i]) / 2),
+      0.6,
+    ),
+    deep: dim(D, 0.45),
+  };
+};
 /* draws on c, a 2D context; board: its colours, l and d, see BOARDS in look.js; true while it still moves */
 export function tunnel(c, w, h, st, board) {
   const dt = tick(st.t),
@@ -106,7 +123,7 @@ export function tunnel(c, w, h, st, board) {
   if (hat.count > was[1] || (mid.count > was[2] && hat.age > 1.5)) high.step();
   const [a, b] = low.see(dt),
     [e, d] = high.see(dt);
-  return draw(FRAG, c, w, h, { time, way, a, b, c: e, d, pale: rgb(board.l), deep: rgb(board.d) })
+  return draw(FRAG, c, w, h, { time, way, a, b, c: e, d, ...muted(board) })
     ? speed > 0.01 || !low.dark() || !high.dark()
     : null;
 }
