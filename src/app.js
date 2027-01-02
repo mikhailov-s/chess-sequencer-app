@@ -1871,8 +1871,11 @@ function show(n, s16 = 0) {
     }
   });
   const pre = document.querySelectorAll('#board i');
+  /* our own move comes here twice: when it is made and when it is heard. Its path lights up only the first time,
+     and the second call does not cut that light short */
+  const again = s16 && p?.shown;
   pre.forEach((e) => {
-    e.getAnimations().forEach((a) => a.cancel());
+    if (!again) e.getAnimations().forEach((a) => a.cancel());
     e.style.opacity = 0;
   });
   const b = $('now').children;
@@ -1884,14 +1887,14 @@ function show(n, s16 = 0) {
       e.style.background = c;
       const rest = i === 0 || i === len || (p.piece === 'n' && i === 2) ? 0.7 : 0.24;
       e.style.opacity = rest;
-      if (s16 && !still.matches)
+      if (s16 && !again && !still.matches)
         e.animate([{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: rest }], {
           duration: 420,
           delay: figure(p)[i] * s16 * 1000,
           fill: 'backwards',
         });
     });
-    if (s16 && !p.shown && !still.matches) {
+    if (s16 && !again && !p.carried && !still.matches) {
       const e = cells[p.to].querySelector('svg, img'),
         a = cells[p.from],
         z = cells[p.to];
@@ -2379,7 +2382,7 @@ async function mine(m, carried) {
   g.times.push(Math.max(0.5, (performance.now() - (g.t0 || performance.now() - 8e3)) / 1000));
   const p = push(G.c.move(m));
   layout();
-  p.shown = carried;
+  p.carried = carried;
   show(g.ply.length, unit());
   p.shown = true;
   sync();
