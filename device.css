@@ -569,6 +569,11 @@ html.unit body {
   letter-spacing: 0.02em;
   color: var(--ink);
 }
+/* no move yet: a display at rest, not a word that asks for a press */
+.unit #now b:empty::before {
+  content: '– – –' / '';
+  color: color-mix(in srgb, var(--ink) 32%, transparent);
+}
 /* while a knob turns, its value takes the place of the move */
 .unit #dial {
   visibility: hidden;

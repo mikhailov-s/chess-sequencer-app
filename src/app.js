@@ -1206,9 +1206,6 @@ const label = (on) => {
   $('play').lastElementChild.textContent = +on === 2 ? 'Loading…' : 'Play';
   $('play').dataset.on = +on;
   if (on) $('hold').dataset.on = 0;
-  /* the computer has White: it begins when the music does */
-  if (G?.live && !G.watch && !G.ply.length && S.pov === 'b')
-    $('now').children[0].textContent = +on ? 'You play Black' : 'Press Play';
 };
 async function hop(i) {
   if (G.live) return;
@@ -1924,14 +1921,15 @@ function show(n, s16 = 0) {
     b[0].textContent = 'Waiting';
     b[1].textContent = 'The first move has not come yet.';
   } else if (G.live) {
-    b[0].textContent = S.pov === 'w' ? 'Your move' : +$('play').dataset.on ? 'You play Black' : 'Press Play';
+    b[0].textContent = S.pov === 'w' ? 'Your move' : 'You play Black';
     b[1].textContent = S.pov === 'w' ? 'Drag a piece or tap it.' : 'Press Play and the computer will begin.';
   } else {
-    b[0].textContent = 'Start';
+    /* no move yet: device.css draws dashes. A word here, such as Start, looks like a key to press */
+    b[0].textContent = '';
     b[1].textContent = `${G.ply.length} half-moves, about ${Math.round(total * unit())} s`;
   }
   /* long moves get smaller letters */
-  b[0].style.setProperty('--len', b[0].textContent.length);
+  b[0].style.setProperty('--len', b[0].textContent.length || 5);
   portUi();
   roll();
 }
