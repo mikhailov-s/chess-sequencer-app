@@ -149,8 +149,6 @@ const S = {
   on: 0,
   /* the Lichess game we are watching */
   watch: '',
-  /* the game that was going on when the page was left: { live: its moves, pov } or { watch: its id, pov } */
-  wait: null,
   lvl: 1,
   whole: false,
   pt: 0,
@@ -3260,7 +3258,7 @@ $('clk').parentNode.hidden = STEADY;
 $('clk').onchange = (e) => regrid(() => (S.clk = e.target.checked));
 $('game').onchange = (e) => {
   const v = e.target.value;
-  if (v === 'live') return (shelve(), enter());
+  if (v === 'live') return enter();
   /* a live game in progress is kept at the end of the list */
   if (S.on) finish();
   pick(+v);
@@ -3280,18 +3278,8 @@ const LEVELS = [...$('lvl').options].map((o) => o.text),
       : G?.live
         ? 'Game with the computer'
         : (GAMES[S.game]?.[0] ?? own[S.game - GAMES.length]?.name ?? '');
-/* an unfinished game with the computer gives way to another one: it goes to "Your games" */
-function shelve() {
-  const w = S.wait;
-  S.wait = null;
-  if (!w?.live) return;
-  S.pov = w.pov;
-  enter(w.live);
-  leave();
-}
 /* the signs of the first page, drawn in lines on a field of 20 */
 const SIGN = {
-  back: '<path d="M6 3.5v13L16.5 10z" />',
   new: '<circle cx="10" cy="5.5" r="3" /><path d="M7 8.5h6M8.3 8.5c0 3-.8 4.7-2.8 6.5h9c-2-1.8-2.8-3.5-2.8-6.5M4.5 17.5h11" />',
   watch:
     '<path d="M1.5 10C4 6 7 4.5 10 4.5S16 6 18.5 10C16 14 13 15.5 10 15.5S4 14 1.5 10z" /><circle cx="10" cy="10" r="2.5" />',
@@ -3331,13 +3319,6 @@ function menu(page, focus) {
   crest();
   if (page === 'main')
     $('menu').innerHTML =
-      (S.wait
-        ? row(
-            'back',
-            S.wait.live ? 'Continue your game' : 'Continue watching',
-            S.wait.live ? `Move ${(S.wait.live.split(' ').length >> 1) + 1}` : 'Lichess',
-          )
-        : '') +
       row('new', 'New game with the computer') +
       row('list', 'Legendary games') +
       row('mine', 'Your games', own.length ? String(own.length) : 'None yet') +
@@ -3420,20 +3401,6 @@ $('menu').onclick = (e) => {
     $('menu').querySelector(`[data-act=${b.dataset.act}][data-v="${v}"]`).focus();
   };
   const act = {
-    back() {
-      const { live, watch: id, pov } = S.wait;
-      /* it waits on if Lichess does not answer */
-      if (id)
-        return watch(`lichess.org/${id}${pov === 'b' ? '/black' : ''}`, (t) =>
-          t ? say(t) : (S.wait = null),
-        );
-      leave();
-      S.wait = null;
-      S.pov = pov;
-      S.flip = false;
-      enter(live);
-      play();
-    },
     new: () => menu('new', true),
     list: () => menu('list', true),
     mine: () => menu('mine', true),
@@ -3444,7 +3411,6 @@ $('menu').onclick = (e) => {
     lvl: () => ((S.lvl = +v), sync(), save(), again()),
     go() {
       if (S.on) finish();
-      shelve();
       S.pov = colour;
       S.flip = false;
       enter();
@@ -3602,22 +3568,24 @@ function start(d) {
   beat(S, S.gen);
   const g = S.game,
     o = S.own,
-    /* the game that was going on does not go on by itself: the menu offers to continue it */
-    left = S.on && (S.watch ? { watch: S.watch, pov: S.pov } : S.live && { live: S.live, pov: S.pov });
-  if (S.on) Object.assign(S, { pov: 'w', flip: false });
+    /* a game that was going on is dropped; one that is over, only not in the list yet, goes there */
+    live = S.on && !S.watch && S.live,
+    pov = S.pov;
+  if (S.on) Object.assign(S, { on: 0, live: '', watch: '', pov: 'w', flip: false });
   S.game = 0;
   options();
   /* the page always opens with the menu and a game that has not begun */
   if (o) load(o, 0);
   pick(g < GAMES.length || own[g - GAMES.length] ? g : 0);
-  if (left) {
-    shelve();
-    S.wait = left;
-    /* it was over, only not in the list yet */
+  if (live) {
     const c = new Chess();
-    for (const s of left.live?.split(' ') ?? []) c.move(s);
-    if (c.isGameOver()) shelve();
-    pick(S.game);
+    for (const s of live.split(' ')) c.move(s);
+    if (c.isGameOver()) {
+      S.pov = pov;
+      enter(live);
+      leave();
+      pick(S.game);
+    }
   }
   sync();
   save();
