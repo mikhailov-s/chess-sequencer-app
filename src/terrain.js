@@ -11,7 +11,8 @@ precision highp float;
 uniform vec2 size; uniform float time, tall, mid, age, past; uniform sampler2D land;
 out vec4 o;
 /* x: attackers, y: white's share of them -1 .. 1, z: squares of the last move. The board is -4 .. 4 */
-vec4 at(vec2 p) { return texture(land, p / 9. + .5); }
+/* beyond its edges the board is repeated as in a mirror, so that the land fills the screen */
+vec4 at(vec2 p) { p = abs(mod(p - 4., 16.) - 8.) - 4.; return texture(land, p / 9. + .5); }
 /* a line w dots wide at every whole number; f: how much v changes from dot to dot.
    It fades where the land is flat, or else it would spread there */
 float line(float v, float w, float f) { float d = abs(fract(v - .5) - .5) / max(f, 1e-5); return smoothstep(w, w - 1.2, d) * min(1., .3 / max(f, .3)) * smoothstep(.0, .012, f); }
@@ -50,7 +51,8 @@ void main() {
   /* out softly where the land turns away: a hill ends without crumbs of lines */
   col *= smoothstep(.03, .2, dot(n, -ray));
   /* the ground is pure black: #stage is light on the glass, so the picture has no edge on a dark field */
-  col *= smoothstep(4.35, 3.7, out1) * smoothstep(21., 12., t);
+  /* the board itself is brighter than its mirror images */
+  col *= mix(.5, 1., smoothstep(5., 3.6, out1)) * smoothstep(30., 13., t);
   o = vec4(col, 1);
 }`;
 const N = 104,

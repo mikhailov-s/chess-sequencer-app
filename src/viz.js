@@ -123,6 +123,7 @@ function grid(c, w, h, st) {
     /* the middle of the board with its columns, as high as they are most of the time, is the middle of the screen */
     Y = (x, y) => h * 0.935 - th * 8 + ((x + y) * th) / 2,
     face = (pts, color, a) => {
+      if (pts.every(([, y]) => y < 0) || pts.every(([, y]) => y > h)) return;
       c.globalAlpha = 1;
       c.fillStyle = ground;
       c.beginPath();
@@ -134,17 +135,22 @@ function grid(c, w, h, st) {
       c.fill();
     };
   /* x runs along the files to the right front, y along the ranks to the left front */
-  for (let r = 7; r >= 0; r--)
-    for (let i = 0; i < 8; i++) {
-      const y = 7 - r,
+  /* the board goes on to the edges of the screen as in a mirror: n and y are places, i and r are its file and rank there */
+  const mir = (k) => ((k = ((k % 16) + 16) % 16), k > 7 ? 15 - k : k),
+    ranks = tiles.map((_, r) => mix(SIDE.w, SIDE.b, r / 7));
+  for (let y = -12; y < 20; y++)
+    for (let n = -12; n < 20; n++) {
+      if (X(n + 1, y) < 0 || X(n, y + 1) > w || Y(n + 1, y + 1) < 0 || Y(n, y) - up > h) continue;
+      const i = mir(n),
+        r = 7 - mir(y),
         v = tiles[r][i],
         z = 3 + v * up * (1 - r * 0.05),
-        light = (i + r) % 2,
-        color = mix(SIDE.w, SIDE.b, r / 7),
-        a = [X(i, y), Y(i, y)],
-        b = [X(i + 1, y), Y(i + 1, y)],
-        d = [X(i + 1, y + 1), Y(i + 1, y + 1)],
-        e = [X(i, y + 1), Y(i, y + 1)],
+        light = (n + y) & 1,
+        color = ranks[r],
+        a = [X(n, y), Y(n, y)],
+        b = [X(n + 1, y), Y(n + 1, y)],
+        d = [X(n + 1, y + 1), Y(n + 1, y + 1)],
+        e = [X(n, y + 1), Y(n, y + 1)],
         lift = ([x, q]) => [x, q - z],
         top = (light ? 0.34 : 0.16) + 0.66 * v;
       face([e, d, lift(d), lift(e)], color, 0.1 + 0.4 * v);
