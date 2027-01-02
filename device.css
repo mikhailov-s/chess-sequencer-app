@@ -199,7 +199,8 @@ html.unit body {
 .unit .dark #glow {
   opacity: 0;
 }
-.unit .view:fullscreen #glow {
+/* full screen (the key F) is the picture alone, without the console's screen */
+.unit .view:fullscreen :is(#glow, #top, #menu, #code) {
   display: none;
 }
 /* without it the board stands in the middle of the glass */
