@@ -1,35 +1,45 @@
 /* The second picture of the add-on: an even flight through a tunnel of chessboards (WebGL 2, see shader.js).
+   The squares have the colours of the board beside it, whichever is chosen in the settings, with no lines between them.
    The walls are wound in a spiral that turns all the time. Neither speed depends on the sound. What follows the music is single squares: on every hit one whole square
    lights up, in one flat colour, and goes out softly; the next one is a knight's move away. The kick is orange,
-   the hats (or the voices, where there are none) are pale. On a pause the flight slowly comes to a stop.
+   the hats (or the voices, where there are none) are a pale orange. On a pause the flight slowly comes to a stop.
    Where there is no WebGL 2, tunnel() answers null */
 import { draw, band, clock } from './shader.js';
 const FRAG = `#version 300 es
 precision highp float;
 /* a, b: the last two squares of the kick, c, d: of the hats. x: wall, y: column, z: row, w: how bright */
 uniform vec2 size; uniform float time, way; uniform vec4 a, b, c, d;
+/* the light and the dark squares of the board */
+uniform vec4 pale, deep;
 out vec4 o;
 mat2 rot(float a) { float s = sin(a), c = cos(a); return mat2(c, -s, s, c); }
-/* a thin line, w wide to each side, at every whole number, f: how much of it one dot covers */
-float line(float v, float w, float f) { float d = abs(fract(v - .5) - .5); return smoothstep(w + f, w, d) * min(1., .9 / max(f * 2.2, .9)); }
 float lit(vec4 s, vec3 cell) { vec3 q = abs(cell - s.xyz); return step(q.x + q.y + q.z, .5) * s.w; }
-void main() {
-  vec2 p = (gl_FragCoord.xy * 2. - size) / size.y;
+vec3 wall(vec2 at) {
+  vec2 p = (at * 2. - size) / size.y;
   /* the walls run into the depth in a spiral, and it turns evenly: once in 40 seconds */
   p *= rot(time * .157 + .32 / (length(p) + .09));
   vec2 q = abs(p);
-  float e = max(q.x, q.y), deep = 1.43 / e, dot1 = 2. / size.y;
+  float far = 1.43 / max(q.x, q.y);
   float side = q.x > q.y ? (p.x > 0. ? 0. : 1.) : (p.y > 0. ? 2. : 3.);
-  float u = (q.x > q.y ? p.y / q.x : p.x / q.y) * 2., v = deep + way; // u: -2 .. 2 on every wall, four squares
-  vec3 cell = vec3(side, floor(u), floor(v));
-  /* darker in the depth: the lines evenly, a square as a whole, so that it has one colour */
-  float fog = smoothstep(.03, .5, e), flat1 = smoothstep(.03, .5, 1.43 / max(cell.z + .5 - way, .7));
-  float edge = max(line(u, min(.01, 2.6 * dot1 / e), 3. * dot1 / e), line(v, min(.014, 1.9 * dot1 / (e * e)), 2.2 * dot1 / (e * e)));
-  vec3 col = vec3(.085, .09, .09) * mod(cell.x + cell.y + cell.z, 2.) * flat1;
-  col = mix(col, vec3(.88, .36, .11), max(lit(a, cell), lit(b, cell)));
-  col = mix(col, vec3(.62, .64, .6), max(lit(c, cell), lit(d, cell)));
-  col = mix(col, vec3(.3, .31, .3) * fog, edge * (1. - .4 * max(max(lit(a, cell), lit(b, cell)), max(lit(c, cell), lit(d, cell)))));
-  o = vec4(col, 1);
+  float u = (q.x > q.y ? p.y / q.x : p.x / q.y) * 2.; // -2 .. 2 on every wall, four squares
+  vec3 cell = vec3(side, floor(u), floor(far + way));
+  /* the left wall and the top one begin with the other colour, so that the colours also take turns round the corners */
+  float odd = mod(cell.y + cell.z + (side == 1. || side == 2. ? 1. : 0.), 2.);
+  vec3 col = mix(deep.rgb, pale.rgb, odd);
+  col = mix(col, vec3(.97, .74, .54), max(lit(c, cell), lit(d, cell)));
+  col = mix(col, vec3(.93, .4, .12), max(lit(a, cell), lit(b, cell)));
+  /* darker in the depth, a square as a whole, so that it has one colour */
+  return mix(vec3(.031, .035, .039), col, smoothstep(.03, .5, 1.43 / max(cell.z + .5 - way, .7)));
+}
+void main() {
+  /* four places in every dot, mixed as light: with no lines between the squares their edges must be smooth by themselves */
+  vec2 p = gl_FragCoord.xy;
+  vec3 s = vec3(0);
+  s += pow(wall(p + vec2(-.125, -.375)), vec3(2.2));
+  s += pow(wall(p + vec2(.375, -.125)), vec3(2.2));
+  s += pow(wall(p + vec2(.125, .375)), vec3(2.2));
+  s += pow(wall(p + vec2(-.375, .125)), vec3(2.2));
+  o = vec4(pow(s / 4., vec3(1. / 2.2)), 1);
 }`;
 /* no more than three flashes in a second: more is dangerous with photosensitive epilepsy */
 const kick = band(30, 110, 2.9),
@@ -81,9 +91,10 @@ function walker(at, row, top) {
   };
 }
 const low = walker(1, 3, 0.95),
-  high = walker(9, 4, 0.7);
-/* draws on c, a 2D context; true while it still moves */
-export function tunnel(c, w, h, st) {
+  high = walker(9, 4, 0.9);
+const rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255).concat(1);
+/* draws on c, a 2D context; board: its colours, l and d, see BOARDS in look.js; true while it still moves */
+export function tunnel(c, w, h, st, board) {
   const dt = tick(st.t),
     on = st.hear && !st.still,
     was = [kick.count, hat.count, mid.count];
@@ -95,7 +106,7 @@ export function tunnel(c, w, h, st) {
   if (hat.count > was[1] || (mid.count > was[2] && hat.age > 1.5)) high.step();
   const [a, b] = low.see(dt),
     [e, d] = high.see(dt);
-  return draw(FRAG, c, w, h, { time, way, a, b, c: e, d })
+  return draw(FRAG, c, w, h, { time, way, a, b, c: e, d, pale: rgb(board.l), deep: rgb(board.d) })
     ? speed > 0.01 || !low.dark() || !high.dark()
     : null;
 }
